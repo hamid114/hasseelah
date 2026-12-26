@@ -60,17 +60,17 @@ body[data-lang=en] .ar{display:none}
 • We do not share your financial data with anyone for marketing purposes.</p></section>
 <section class="sec ar" lang="ar" dir="rtl"><h2>٦. مزوّدو الخدمة</h2><p>نستعين بجهات تعالج بيانات محدودة لتشغيل الخدمة:
 • Google (Firebase Authentication وFirestore وGoogle Analytics): تسجيل الدخول وتخزين البيانات والإحصاءات.
-• ميسر (Moyasar): معالجة مدفوعات المستخدمين في السعودية. تُرسل بيانات البطاقة إلى ميسر لإتمام الدفع عبر خدمة وسيطة نملكها (على Netlify) تمررها دون تخزينها. لا نخزّن أرقام البطاقات.
+• ميسر (Moyasar): معالجة مدفوعات المستخدمين في السعودية. تُدخل بيانات البطاقة في نموذج ميسر وتُرسل من متصفحك إلى ميسر مباشرة، ولا تمر بخوادمنا ولا نخزّنها.
 • Whop: معالجة المدفوعات الدولية واشتراكاتها. بيانات البطاقة تُدخلها لدى Whop مباشرة.
-• Netlify: تشغيل الخدمة الوسيطة للدفع.
+• Netlify: تشغيل خدمة التحقق من الدفع وتفعيل الاشتراك.
 • OpenStreetMap (Nominatim): تحويل إحداثيات موقعك إلى عنوان نصي عند استخدام زر الموقع أو تحديد المدينة، فتُرسَل إليها الإحداثيات.
 • GitHub Pages: استضافة الموقع، وقد يرى مزوّد الاستضافة عنوان IP للزائر.
 • خدمة التعرف على الصوت في متصفحك أو جهازك (مثل Google في Chrome) عند استخدام الإدخال الصوتي.
 لكل جهة سياسة خصوصية خاصة بها. وقد تُعالَج بياناتك خارج بلدك لدى هذه الجهات.</p></section><section class="sec en" lang="en" dir="ltr"><h2>6. Service Providers</h2><p>We use providers that process limited data to run the service:
 • Google (Firebase Authentication, Firestore, Google Analytics): sign-in, data storage and analytics.
-• Moyasar: payments for users in Saudi Arabia. Card details are sent to Moyasar to complete the payment through a relay service we operate (on Netlify) that forwards them without storing them. We do not store card numbers.
+• Moyasar: payments for users in Saudi Arabia. You enter card details in Moyasar's form and your browser sends them directly to Moyasar. They do not pass through our servers and we do not store them.
 • Whop: international payments and subscriptions. You enter card details directly with Whop.
-• Netlify: runs the payment relay service.
+• Netlify: runs the service that verifies payments and activates subscriptions.
 • OpenStreetMap (Nominatim): converts your location coordinates into a text address when you use the location button or city detection, so the coordinates are sent to it.
 • GitHub Pages: website hosting; the hosting provider may see a visitor's IP address.
 • The speech recognition service of your browser or device (for example Google in Chrome) when you use voice input.
