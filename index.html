@@ -4056,6 +4056,8 @@ function App() {
         .inp{width:100%;background:#f8f6ff;border:1px solid #DBEAFE;color:#1a1a2e;padding:12px 14px;border-radius:12px;font-size:14px;font-family:inherit;outline:none;transition:border 0.3s;}
         .inp:focus{border-color:#3B82F6}.inp::placeholder{color:#9ca3af}
         select.inp option{background:#ffffff;color:#1a1a2e}
+        .xbtn{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:2px solid #fff;background:#1e3a5f;color:#fff;font-size:26px;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.25);font-family:inherit;padding:0;pointer-events:auto}
+        .xbtn:hover,.xbtn:focus-visible{background:#1D4ED8}
         .overlay{position:fixed;inset:0;background:rgba(100,80,180,0.3);backdrop-filter:blur(12px);z-index:100;display:flex;align-items:flex-end;justify-content:center}
         .sheet{background:linear-gradient(180deg,#faf8ff,#f0ebff);border-radius:24px 24px 0 0;padding:24px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;border-top:1px solid #DBEAFE;animation:su 0.3s ease}
         @keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
@@ -4151,7 +4153,7 @@ function App() {
               , React.createElement('div', { style: {fontSize:16,fontWeight:800,color:"#1e3a5f"},}, newExp._editId ? "✏️ "+(isRTL?"تعديل معاملة":"Edit Transaction") : ("+ " + t.addExpense))
               , React.createElement('button', {
                   onClick:()=>{ setShowAdd(false); setNewExp({name:"",amount:"",category:0,location:"",account:"cash",note:"",qty:"",type:"expense",paymentMethod:"cash",date:""}); },
-                  style:{background:"rgba(0,0,0,0.06)",border:"none",borderRadius:"50%",width:32,height:32,cursor:"pointer",fontSize:20,display:"flex",alignItems:"center",justifyContent:"center",color:"#6b7280",flexShrink:0}
+                  className:"xbtn", "aria-label":isRTL?"إغلاق":"Close"
                 }, "×")
             )
             , React.createElement('div', { style: {display:"flex",gap:6,marginBottom:16,background:"#f9f7ff",padding:4,borderRadius:12},}
@@ -4393,9 +4395,9 @@ function App() {
               onTouchStart: e=>{ e._touchY = e.touches[0].clientY; },
               onTouchEnd: e=>{ if(e.changedTouches[0].clientY - e._touchY > 80) setShowPremium(false); }
             }
-            , React.createElement('div', {style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:16}}
+            , React.createElement('div', {style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4,position:"sticky",top:0,zIndex:5,pointerEvents:"none"}}
               , React.createElement('div', { style: {width:36,height:4,background:"#DBEAFE",borderRadius:2,margin:"0 auto"},})
-              , React.createElement('button', {onClick:()=>setShowPremium(false), style:{position:"absolute",top:16,right:isRTL?"auto":16,left:isRTL?16:"auto",background:"rgba(0,0,0,0.06)",border:"none",borderRadius:"50%",width:32,height:32,cursor:"pointer",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center",color:"#6b7280"}}, "×")
+              , React.createElement('button', {onClick:()=>setShowPremium(false), className:"xbtn", "aria-label":isRTL?"إغلاق":"Close"}, "×")
             )
             , React.createElement('div', { style: {textAlign:"center",marginBottom:20},}
               , React.createElement('div', { style: {fontSize:50,marginBottom:10},}, "💎")
@@ -4515,7 +4517,7 @@ function App() {
       , React.createElement('div', {className:"sheet", dir:"rtl"}
         , React.createElement('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}
           , React.createElement('div', {style:{fontSize:16,fontWeight:800,color:"#1e3a5f"}}, "💳 الدفع عبر ميسر")
-          , React.createElement('button', {onClick:()=>setShowMoyasar(false), style:{background:"rgba(0,0,0,0.06)",border:"none",borderRadius:"50%",width:32,height:32,cursor:"pointer",fontSize:18,color:"#6b7280"}}, "×")
+          , React.createElement('button', {onClick:()=>setShowMoyasar(false), className:"xbtn", "aria-label":"إغلاق"}, "×")
         )
         , React.createElement('div', {style:{background:"#f0fdf4",borderRadius:14,padding:"12px 16px",marginBottom:16,textAlign:"center"}}
           , React.createElement('div', {style:{fontSize:13,color:"#6b7280",marginBottom:4}}, moyasarPlan==="monthly"?"الاشتراك الشهري":"الاشتراك السنوي")
