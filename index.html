@@ -30,9 +30,8 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
   </script>
-  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
-  <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
   <script>
  function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }    const { useState, useEffect, useRef } = React;
 
@@ -112,10 +111,10 @@ const LANGUAGES = [
 ];
 
 // ══════════════════════════════════════════════════════
-//  PRICING PER CURRENCY  (base = 7.5 SAR ≈ 2 USD)
+//  PRICING PER CURRENCY  (SAR = المبلغ المخصوم فعلياً عبر ميسر)
 // ══════════════════════════════════════════════════════
 const PRICING = {
-  SAR: { monthly:7.5,    yearly:65,    symbol:"ر.س" },
+  SAR: { monthly:6.52,   yearly:56.52,   symbol:"ر.س" },
   AED: { monthly:7.3,    yearly:73,    symbol:"د.إ" },
   KWD: { monthly:0.6,    yearly:6,     symbol:"د.ك" },
   QAR: { monthly:7.3,    yearly:73,    symbol:"ر.ق" },
@@ -200,20 +199,14 @@ const T = {
 // Fallback to English for missing langs
 ["yo","so","am","si","sw","de","es","it","nl","pl","ro","ru","zh_tw","zh_hk","zh_mo","ar_jo","ar_iq","ar_lb","ar_sy","ar_sd","ar_ly","ar_tn","ar_dz","ar_ye","ar_om","ar_bh","ar_td","ar_km","fr_ci","fr_cm","en_gh","fr_ma_dz","pt_br","es_mx","es_co","es_ar","es_cl","es_pe","th","vi","ko","ja","ar_ae","ar_kw","ar_qa","ar_eg","ar_ma","fr_sn","en_za","en_us","en_ca","en_au"].forEach(l => { T[l] = l.startsWith("ar")?{...T.ar,flag:_optionalChain([LANGUAGES,'access',_2a=>_2a.find,'call',_3a=>_3a(x=>x.code===l),'optionalAccess',_4a=>_4a.flag])||"🌍"}:{...T.en, appName:"SpendWise", flag: _optionalChain([LANGUAGES, 'access', _2 => _2.find, 'call', _3 => _3(x=>x.code===l), 'optionalAccess', _4 => _4.flag]) }; });
 
-// Paddle Configuration
-const PADDLE_PRICE_ID = "pri_01kkwd2jbktf0zx983z41454jz";
-const LS_VARIANT_ID = "1489499";
-const LS_CHECKOUT_URL = "https://whop.com/ghallah/ghallah-premium/";
+// Payments
 const MOYASAR_PK_LIVE = "pk_live_afTWgrL3y9ZfJnqwXWijVzD3K55moVcW1knnT5ZY";
-const MOYASAR_PK_TEST = "pk_test_oKi86ViQmDF43L4unrqj5Qtz3xsqUcFENTbHXwsU";
 const MOYASAR_PK = MOYASAR_PK_LIVE; // حساب مفعّل ✅
-const PADDLE_CLIENT_TOKEN = "REPLACE_WITH_YOUR_CLIENT_TOKEN"; // ضع الـ token هنا
 
 const CAT_COLORS = ["#FF8C69","#4DB6AC","#5C8DD6","#66BB6A","#FFA040","#BA68C8","#FF8A65","#7C7CC4","#4FC3F7"];
 
 const MENU_ITEMS = [
   {key:"profile",icon:"👤",premium:false},
-  {key:"removeAds",icon:"📵",premium:true},
   {key:"referral",icon:"🎁",premium:false},
   {key:"charts",icon:"📊",premium:false},
   {key:"revenue",icon:"💰",premium:false},
@@ -245,6 +238,150 @@ const initExpenses = [];
 
 
 // ══ AUTH SCREEN ═══════════════════════════════════════════
+// ══════════════════════════════════════════════════════
+//  مزامنة البيانات: دمج ثلاثي (آخر نسخة متزامنة / الجهاز / السحابة)
+//  لا يُكتب شيء في السحابة قبل قراءتها، ولا تختلط بيانات حسابين
+// ══════════════════════════════════════════════════════
+const GHALLAH_SYNC = (() => {
+  const LISTS = ["expenses","notes","goals","transfers","deleted"];
+  const SCALARS = ["budget","customCats"];
+  const APPEND = {goals:true, deleted:true};           // قوائم يُضاف الجديد إلى آخرها
+  const MAX_DELETED = 500;
+  const stable = (v) => {
+    if(v===null || typeof v!=="object") return JSON.stringify(v===undefined?null:v);
+    if(Array.isArray(v)) return "["+v.map(stable).join(",")+"]";
+    return "{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+stable(v[k])).join(",")+"}";
+  };
+  const hash = (v) => {
+    const s = stable(v); let a=0xdeadbeef, b=0x41c6ce57;
+    for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); }
+    a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);
+    b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+    return (4294967296*(2097151&b)+(a>>>0)).toString(36);
+  };
+  // المفتاح = id، ومع رقم تسلسلي إذا تكرر الـ id حتى لا يضيع عنصر
+  const keyed = (list) => {
+    const seen = new Map(), out = new Map();
+    (Array.isArray(list)?list:[]).forEach(x=>{
+      if(!x || typeof x!=="object") return;
+      const b = x.id!=null ? String(x.id) : "h"+hash(x);
+      const n = (seen.get(b)||0)+1; seen.set(b,n);
+      out.set(n>1 ? b+"#"+n : b, x);
+    });
+    return out;
+  };
+  const makeBase = (d, rev) => {
+    const b = {rev:rev||0, lists:{}, scalars:{}};
+    LISTS.forEach(f=>{ const m={}; keyed(d[f]).forEach((x,k)=>{ m[k]=hash(x); }); b.lists[f]=m; });
+    SCALARS.forEach(f=>{ b.scalars[f]=hash(d[f]===undefined?null:d[f]); });
+    return b;
+  };
+  const same = (a, b) => {
+    const x=makeBase(a), y=makeBase(b);
+    return stable({l:x.lists,s:x.scalars})===stable({l:y.lists,s:y.scalars});
+  };
+  // هل تطابق البيانات آخر نسخة متزامنة؟
+  const isClean = (base, d) => { const y=makeBase(d); return stable({l:base.lists,s:base.scalars})===stable({l:y.lists,s:y.scalars}); };
+  const mergeList = (f, base, local, cloud, trustDeletes, trash) => {
+    if(!Array.isArray(cloud)) return Array.isArray(local)?local:[];
+    const L=keyed(local), C=keyed(cloud), has=(k)=>!!base && Object.prototype.hasOwnProperty.call(base,k);
+    const fresh=[], out=[];
+    L.forEach((x,k)=>{ if(!C.has(k) && !(has(k) && trustDeletes && hash(x)===base[k])) fresh.push(x); });
+    C.forEach((x,k)=>{
+      if(L.has(k)){ const l=L.get(k); out.push(base==null || (has(k) && hash(l)===base[k]) ? x : l); }  // المعدَّل على الجهاز يفوز
+      else if(has(k)) { if(hash(x)!==base[k]) out.push(x); }                            // حُذف هنا، ويبقى إن عُدّل في جهاز آخر
+      else if(!(base==null && trash && trash.has(k))) out.push(x);                      // أضيف من جهاز آخر
+    });
+    return APPEND[f] ? [...out,...fresh] : [...fresh,...out];
+  };
+  // base=null: أول مزامنة لهذا الحساب على هذا الجهاز
+  const merge = (base, local, cloud, forceTrust) => {
+    if(!cloud) return {...local};
+    // نسخة التطبيق القديمة تكتب دون رفع rev؛ لا نعدّ نقص عناصرها حذفاً متعمداً
+    const trust = !!forceTrust || (!!base && cloud.rev!==undefined && cloud.rev!==base.rev);
+    const trash = f => f==="expenses" ? keyed(local.deleted) : null;
+    const r = {};
+    LISTS.forEach(f=>{ r[f]=mergeList(f, base?base.lists[f]||{}:null, local[f], cloud[f], trust, trash(f)); });
+    if(r.deleted.length>MAX_DELETED) r.deleted=r.deleted.slice(-MAX_DELETED);
+    SCALARS.forEach(f=>{
+      const l = local[f]===undefined?null:local[f];
+      const localChanged = !!base && hash(l)!==base.scalars[f];
+      r[f] = cloud[f]===undefined || localChanged ? l : cloud[f];
+    });
+    return r;
+  };
+  return {LISTS, SCALARS, merge, makeBase, same, isClean};
+})();
+
+// تاريخ انتهاء الاشتراك بالملّي ثانية (0 = غير فعّال)
+const subExpiryMs = (d) => {
+  if(!d || d.isPremium!==true) return 0;
+  const ms = (v) => v && typeof v.toDate==="function" ? v.toDate().getTime() : v ? new Date(v).getTime() : NaN;
+  const e = ms(d.expiresAt);
+  if(e>0) return e;
+  const a = ms(d.activatedAt);                          // سجلات قديمة بلا تاريخ انتهاء
+  return a>0 ? a + (d.plan==="yearly"?366:31)*86400000 : 0;
+};
+const subActive = (d) => subExpiryMs(d) > Date.now();
+
+// ══════════════════════════════════════════════════════
+//  نموذج ميسر: بيانات البطاقة تذهب من المتصفح إلى ميسر مباشرة
+// ══════════════════════════════════════════════════════
+const PAY_API = "https://ghallah-payments.netlify.app/.netlify/functions/";
+const SAR_PLANS = { monthly:{halalas:652, label:"6.52"}, yearly:{halalas:5652, label:"56.52"} };
+const MOYASAR_FORM = "https://cdn.moyasar.com/mpf/1.15.0/moyasar";
+let _moyasarLoad = null;
+const loadMoyasar = () => {
+  if(window.Moyasar) return Promise.resolve();
+  if(_moyasarLoad) return _moyasarLoad;
+  _moyasarLoad = new Promise((ok,fail)=>{
+    const l=document.createElement("link"); l.rel="stylesheet"; l.href=MOYASAR_FORM+".css"; document.head.appendChild(l);
+    const s=document.createElement("script"); s.src=MOYASAR_FORM+".js";
+    s.onload=()=>window.Moyasar?ok():fail(new Error("moyasar")); s.onerror=()=>fail(new Error("moyasar"));
+    document.head.appendChild(s);
+  }).catch(e=>{ _moyasarLoad=null; throw e; });
+  return _moyasarLoad;
+};
+const MoyasarForm = React.memo(function MoyasarForm({plan, uid}) {
+  const box = React.useRef(null);
+  const [state, setState] = React.useState("loading");
+  const [tries, setTries] = React.useState(0);
+  React.useEffect(()=>{
+    let alive = true;
+    setState("loading");
+    loadMoyasar().then(()=>{
+      if(!alive || !box.current) return;
+      box.current.innerHTML = "";
+      const el = document.createElement("div"); el.className = "mysr-form"; box.current.appendChild(el);
+      window.Moyasar.init({
+        element: el,
+        language: "ar",
+        amount: SAR_PLANS[plan].halalas,
+        currency: "SAR",
+        description: "غلة " + (plan==="yearly"?"سنوي":"شهري"),
+        publishable_api_key: MOYASAR_PK,
+        callback_url: "https://ghallah.pro/",
+        supported_networks: ["mada","visa","mastercard"],
+        methods: ["creditcard"],
+        apply_coupon: false,
+        metadata: {userId: uid, plan},
+        on_completed: async (payment) => {
+          // نحفظ رقم العملية قبل صفحة البنك لإكمال التفعيل لو انقطع الاتصال
+          try{ localStorage.setItem("ghallah_pending_payment", JSON.stringify({id:payment.id, ts:Date.now()})); }catch(e){}
+        }
+      });
+      setState("ready");
+    }).catch(()=>{ if(alive) setState("error"); });
+    return ()=>{ alive=false; };
+  },[plan, uid, tries]);
+  return React.createElement("div", {dir:"rtl"},
+    state==="loading" && React.createElement("div",{style:{textAlign:"center",padding:20,color:"#6b7280",fontSize:13}},"⏳ جارٍ تحميل نموذج الدفع..."),
+    state==="error" && React.createElement("div",{style:{textAlign:"center",padding:20,color:"#b91c1c",fontSize:13}},
+      "تعذّر تحميل نموذج الدفع. تحقق من اتصالك. ",
+      React.createElement("button",{onClick:()=>setTries(n=>n+1),style:{background:"none",border:"none",color:"#1D4ED8",textDecoration:"underline",cursor:"pointer",fontFamily:"inherit"}},"إعادة المحاولة")),
+    React.createElement("div",{ref:box}));
+});
+
 function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -263,6 +400,9 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
     } catch(e) {
       const msgs = {
         "auth/user-not-found": isAr?"البريد الإلكتروني غير مسجل":"Email not found",
+        "auth/invalid-credential": isAr?"البريد أو كلمة المرور غير صحيحة":"Wrong email or password",
+        "auth/invalid-login-credentials": isAr?"البريد أو كلمة المرور غير صحيحة":"Wrong email or password",
+        "auth/network-request-failed": isAr?"تحقق من اتصالك بالإنترنت":"Check your connection",
         "auth/wrong-password": isAr?"كلمة المرور غير صحيحة":"Wrong password",
         "auth/invalid-email": isAr?"البريد الإلكتروني غير صحيح":"Invalid email",
         "auth/too-many-requests": isAr?"محاولات كثيرة، حاول لاحقاً":"Too many attempts, try later",
@@ -380,29 +520,7 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
 }
 
 function App() {
-  // Initialize Paddle
-  useEffect(()=>{
-    if(window.Paddle) {
-      window.Paddle.Initialize({
-        token: PADDLE_CLIENT_TOKEN,
-        eventCallback: (event) => {
-          if(event.name === "checkout.completed") {
-            setIsPremium(true);
-            // Save to Firestore
-            if(authUser && typeof db !== "undefined") {
-              db.collection("users").doc(authUser.uid).collection("data").doc("subscription")
-                .set({isPremium:true, activatedAt: new Date().toISOString()}, {merge:true})
-                .catch(()=>{});
-            }
-            notify("🎉 " + (isRTL?"مرحباً بك في المميز!":"Welcome to Premium!"));
-            setShowPremium(false);
-          }
-        }
-      });
-    }
-  }, []);
-
-  const openPaddleCheckout = (plan="monthly") => {
+  const startCheckout = (plan="monthly") => {
     // السعوديون → ميسر | الدوليون → Whop
     if(!authUser){ notify("⚠️ "+(isRTL?"سجّل دخولك أولاً ليُربط الاشتراك بحسابك":"Please sign in first")); return; }
     if(langInfo.currencyCode === "SAR") {
@@ -411,7 +529,8 @@ function App() {
     } else {
       // Whop: نُنشئ صفحة دفع مرتبطة بحساب المستخدم ثم ننتقل إليها
       notify("⏳ "+(isRTL?"جارٍ تجهيز صفحة الدفع...":"Preparing checkout..."));
-      fetch("https://ghallah-payments.netlify.app/.netlify/functions/createWhopCheckout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId:authUser.uid, plan})})
+      authUser.getIdToken()
+        .then(idToken=>fetch(PAY_API+"createWhopCheckout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken, userId:authUser.uid, plan})}))
         .then(r=>r.json())
         .then(d=>{
           if(d.ok && d.url){
@@ -433,9 +552,9 @@ function App() {
   const [langCode, setLangCode] = useState("ar");
   const [t, setT] = useState(T.ar);
   const [langInfo, setLangInfo] = useState(LANGUAGES[0]);
-  const [expenses, setExpenses] = useState(()=>{ const d=_load("hs_data",{}); return d.expenses||initExpenses; });
-  const [notes, setNotes] = useState(()=>{ const d=_load("hs_data",{}); return d.notes||[]; });
-  const [deleted, setDeleted] = useState(()=>{ const d=_load("hs_data",{}); return d.deleted||[]; });
+  const [expenses, setExpenses] = useState(initExpenses);
+  const [notes, setNotes] = useState([]);
+  const [deleted, setDeleted] = useState([]);
   const [showOnboarding, setShowOnboarding] = useState(()=>!localStorage.getItem("hs_onboarded"));
   const [showLangFirst, setShowLangFirst] = useState(()=>!localStorage.getItem("hs_lang_set"));
   const [onboardStep, setOnboardStep] = useState(0);
@@ -455,13 +574,9 @@ function App() {
   const [darkMode, setDarkMode] = useState(()=>localStorage.getItem("hs_dark")==="1");
   const [authUser, setAuthUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [dataUid, setDataUid] = useState(null); // صاحب البيانات المعروضة الآن
   const [showMoyasar, setShowMoyasar] = useState(false);
   const [moyasarPlan, setMoyasarPlan] = useState("monthly");
-  const [moyasarLoading, setMoyasarLoading] = useState(false);
-  const [cardNumber, setCardNumber] = useState("");
-  const [cardName, setCardName] = useState("");
-  const [cardExpiry, setCardExpiry] = useState("");
-  const [cardCVV, setCardCVV] = useState("");
   const [publicPage, setPublicPage] = useState(null);
   const [landingLang, setLandingLang] = useState("ar"); // ar | en
   const authIsAr = landingLang === "ar";
@@ -473,15 +588,12 @@ function App() {
   const [isListening, setIsListening] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
   const [budget, setBudget] = useState(3000);
-  const [goals, setGoals] = useState(()=>_load("hs_goals",[]));
-  const [customCats, setCustomCats] = useState(()=>_load("hs_cats", null));
+  const [goals, setGoals] = useState([]);
+  const [customCats, setCustomCats] = useState(null);
   const [notif, setNotif] = useState(null);
   const [newExp, setNewExp] = useState({name:"",amount:"",category:0,location:"",account:"cash",note:"",qty:"",type:"expense",paymentMethod:"cash",date:""});
   const [transferData, setTransferData] = useState({from:"cash",to:"bank",amount:"",note:"",direction:"out"});
-  const [transfers, setTransfers] = useState([
-    {id:1,from:"bank",to:"cash",amount:500,note:"سحب راتب",date:new Date(Date.now()-86400000*1).toISOString(),direction:"out"},
-    {id:2,from:"cash",to:"wallet",amount:200,note:"شحن محفظة",date:new Date(Date.now()-86400000*3).toISOString(),direction:"out"},
-  ]);
+  const [transfers, setTransfers] = useState([]);
   const [calcVal, setCalcVal] = useState("0");
   const [calcExpr, setCalcExpr] = useState("");
   const [newNote, setNewNote] = useState("");
@@ -490,6 +602,7 @@ function App() {
   const streamRef = useRef(null);
 
   const isRTL = langInfo.dir === "rtl";
+  const isSAR = langInfo.currencyCode === "SAR"; // الدفع عبر ميسر بالريال
   const currency = langInfo.currency;
 
   const changeLang = (code) => {
@@ -672,14 +785,131 @@ function App() {
     }
   };
 
-  // Auto-save to localStorage
-  useEffect(()=>{
-    const t=setTimeout(()=>{ _save("hs_data",{expenses,notes,deleted}); },800);
-    return ()=>clearTimeout(t);
-  },[expenses,notes,deleted]);
+  // ── حفظ البيانات ومزامنتها ──────────────────────────────
+  // لكل حساب نسخة محلية منفصلة: hs_u_<uid>
+  const userKey = (uid) => "hs_u_"+uid;
+  const DATA_DEFAULTS = {expenses:initExpenses, notes:[], goals:[], transfers:[], deleted:[], budget:3000, customCats:null};
+  const live = useRef(null);
+  live.current = {uid:dataUid, data:{expenses,notes,goals,transfers,deleted,budget,customCats}};
+  const sync = useRef({base:null, running:null, again:false, last:0, warned:false});
 
-  useEffect(()=>{ _save("hs_goals",goals); },[goals]);
-  useEffect(()=>{ if(customCats) _save("hs_cats",customCats); },[customCats]);
+  const persistLocal = () => {
+    const {uid, data} = live.current;
+    if(uid) _save(userKey(uid), {...data, base:sync.current.base});
+  };
+  const applyData = (d) => {
+    setExpenses(d.expenses); setNotes(d.notes); setGoals(d.goals); setTransfers(d.transfers);
+    setDeleted(d.deleted); setBudget(d.budget>0?d.budget:3000); setCustomCats(d.customCats||null);
+  };
+  // تبديل الحساب: نحفظ بيانات الحساب السابق ثم نعرض بيانات الجديد وحده
+  const switchData = (uid, sessionRestored) => {
+    if(uid && live.current.uid===uid) return;
+    persistLocal();
+    let d = uid ? _load(userKey(uid), null) : null;
+    if(uid && !d && sessionRestored) {
+      // أول فتح بعد التحديث: ننقل النسخة القديمة لصاحب الجلسة المفتوحة فقط
+      const old = _load("hs_data", null);
+      if(old) {
+        d = {expenses:old.expenses, notes:old.notes, deleted:old.deleted, goals:_load("hs_goals",[]), customCats:_load("hs_cats",null)};
+        try{ const shop=localStorage.getItem("hs_shop"); if(shop) localStorage.setItem("hs_shop_"+uid, shop); }catch(e){}
+      }
+    }
+    const data = {...DATA_DEFAULTS};
+    if(d) Object.keys(data).forEach(k=>{ if(d[k]!==undefined && d[k]!==null) data[k]=d[k]; });
+    sync.current = {base:(d&&d.base)||null, running:null, again:false, last:0, warned:false};
+    live.current = {uid, data};
+    ReactDOM.unstable_batchedUpdates(()=>{ setDataUid(uid); applyData(data); });
+    if(uid) persistLocal();
+  };
+
+  // يقرأ السحابة ويدمج ثم يكتب داخل عملية واحدة. يعيد true عند النجاح
+  const syncNow = () => {
+    const uid = live.current.uid, S = sync.current;
+    if(!uid || typeof db === "undefined") return Promise.resolve(false);
+    if(S.running){ S.again = true; return S.running; }
+    const run = (async () => {
+      const before = JSON.parse(JSON.stringify(live.current.data));
+      const ref = db.collection("users").doc(uid).collection("data").doc("main");
+      let merged = null, rev = 0;
+      await db.runTransaction(async tx => {
+        const snap = await tx.get(ref);
+        const cloud = snap.exists ? snap.data() : null;
+        merged = JSON.parse(JSON.stringify(GHALLAH_SYNC.merge(S.base, before, cloud)));
+        rev = (cloud && cloud.rev) || 0;
+        const missing = !cloud || [...GHALLAH_SYNC.LISTS,...GHALLAH_SYNC.SCALARS].some(f=>cloud[f]===undefined);
+        if(missing || !GHALLAH_SYNC.same(merged, cloud)) {
+          rev += 1;
+          tx.set(ref, {...merged, rev, updatedAt:new Date().toISOString()}, {merge:true});
+        }
+      });
+      if(sync.current !== S || live.current.uid !== uid) return true;   // تبدّل الحساب أثناء المزامنة
+      const now = live.current.data;
+      const after = GHALLAH_SYNC.merge(GHALLAH_SYNC.makeBase(before), now, merged, true); // ما أضافه المستخدم أثناء المزامنة يبقى
+      S.base = GHALLAH_SYNC.makeBase(merged, rev);
+      S.last = Date.now();
+      if(!GHALLAH_SYNC.same(after, now)) {
+        live.current = {uid, data:after};
+        ReactDOM.unstable_batchedUpdates(()=>applyData(after));
+      }
+      persistLocal();
+      if(!GHALLAH_SYNC.same(after, merged)) S.again = true;
+      return true;
+    })().catch(e => {
+      const offline = !navigator.onLine || ["unavailable","deadline-exceeded","aborted"].includes(e && e.code);
+      if(!offline && !S.warned && sync.current===S) {
+        S.warned = true;
+        notify("⚠️ "+(isRTL?"بياناتك محفوظة على جهازك، لكن تعذّر حفظها سحابياً":"Saved on this device, but cloud sync failed"));
+      }
+      return false;
+    }).then(ok => {
+      S.running = null;
+      if(ok && S.again && sync.current===S){ S.again=false; setTimeout(()=>{ if(sync.current===S) syncRef.current(); }, 500); }
+      return ok;
+    });
+    S.running = run;
+    return run;
+  };
+  const syncRef = useRef(null); syncRef.current = syncNow;
+
+  useEffect(()=>{
+    if(!dataUid) return;
+    const S = sync.current;
+    const a = setTimeout(persistLocal, 800);
+    const b = setTimeout(()=>{
+      if(S.base && S.last && GHALLAH_SYNC.isClean(S.base, live.current.data)) return; // لا جديد
+      syncRef.current();
+    }, 2000);
+    return ()=>{ clearTimeout(a); clearTimeout(b); };
+  },[dataUid, expenses, notes, goals, transfers, deleted, budget, customCats]);
+
+  // إعادة المزامنة عند عودة الاتصال أو العودة للتطبيق، والحفظ عند إغلاقه
+  useEffect(()=>{
+    const online = () => syncRef.current();
+    const visible = () => {
+      if(document.visibilityState==="hidden") persistRef.current();
+      else if(Date.now()-sync.current.last > 30000) syncRef.current();
+    };
+    const hide = () => persistRef.current();
+    window.addEventListener("online", online); window.addEventListener("pagehide", hide);
+    document.addEventListener("visibilitychange", visible);
+    const retry = setInterval(()=>{ if(live.current.uid && !sync.current.last && navigator.onLine) syncRef.current(); }, 15000);
+    return ()=>{ window.removeEventListener("online", online); window.removeEventListener("pagehide", hide); document.removeEventListener("visibilitychange", visible); clearInterval(retry); };
+  },[]);
+  const persistRef = useRef(null); persistRef.current = persistLocal;
+
+  const backupNow = async (isRestore) => {
+    notify("⏳ "+(isRTL?"جارٍ المزامنة...":"Syncing..."));
+    const ok = await Promise.race([syncNow(), new Promise(r=>setTimeout(()=>r(false),15000))]);
+    if(!ok) notify("❌ "+(isRTL?"تعذّرت المزامنة. تحقق من اتصالك":"Sync failed. Check your connection"));
+    else notify("✅ "+(isRestore?(isRTL?"تم جلب بياناتك من السحابة":"Your cloud data is loaded"):(isRTL?"بياناتك محفوظة في السحابة":"Your data is saved to the cloud")));
+  };
+  const signOutSafely = async () => {
+    if(typeof auth === "undefined") return;
+    persistLocal();
+    await Promise.race([syncNow(), new Promise(r=>setTimeout(r,3000))]);
+    auth.signOut();
+  };
+
   useEffect(()=>{ localStorage.setItem("hs_dark", darkMode?"1":"0"); },[darkMode]);
 
   // Wake Lock — keep screen on
@@ -700,36 +930,28 @@ function App() {
   // Firebase auth listener
   useEffect(()=>{
     if(typeof auth === "undefined") { setAuthLoading(false); return; }
+    let first = true, stopSub = null;
     const unsub = auth.onAuthStateChanged(user=>{
+      const restored = first; first = false;
+      if(stopSub){ stopSub(); stopSub = null; }           // نوقف متابعة اشتراك الحساب السابق
+      const uid = user ? user.uid : null;
+      if(live.current.uid !== uid){ setIsPremium(false); setSubInfo(null); setScreen("home"); setShowMoyasar(false); setShowPremium(false); }
+      switchData(uid, restored);
       setAuthUser(user);
       setAuthLoading(false);
-      if(user) {
-        // Load user data from Firestore
-        db.collection("users").doc(user.uid).collection("data").doc("main").get()
-          .then(doc=>{
-            if(doc.exists) {
-              const d = doc.data();
-              if(d.expenses) setExpenses(d.expenses);
-              if(d.notes) setNotes(d.notes);
-              if(d.goals) setGoals(d.goals);
-            }
-          }).catch(()=>{});
-        // Realtime listener for Premium — Firestore is the ONLY source of truth
-        db.collection("users").doc(user.uid).collection("data").doc("subscription")
-          .onSnapshot(doc=>{
-            setSubInfo(doc.exists ? doc.data() : null);
-            window.__ghallahPremium = !!(doc.exists && doc.data().isPremium === true && (!doc.data().expiresAt || new Date(doc.data().expiresAt) > new Date()));
-            if(doc.exists && doc.data().isPremium === true && (!doc.data().expiresAt || new Date(doc.data().expiresAt) > new Date())) {
-              setIsPremium(true);
-            } else {
-              setIsPremium(false);
-            }
-          }, ()=>{ setIsPremium(false); });
-      } else {
-        setIsPremium(false);
-      }
+      if(!user) return;
+      syncRef.current();
+      // Realtime listener for Premium — Firestore is the ONLY source of truth
+      stopSub = db.collection("users").doc(uid).collection("data").doc("subscription")
+        .onSnapshot(doc=>{
+          const d = doc.exists ? doc.data() : null;
+          const ok = subActive(d);
+          setSubInfo(d);
+          window.__ghallahPremium = ok;
+          setIsPremium(ok);
+        }, ()=>{ setIsPremium(false); });
     });
-    return ()=>unsub();
+    return ()=>{ if(stopSub) stopSub(); unsub(); };
   },[]);
 
   // معالجة العودة من Whop: التفعيل يتم من الخادم عبر إشعار Whop،
@@ -742,7 +964,7 @@ function App() {
     try{ localStorage.removeItem("ghallah_pending_whop"); }catch(e){}
     notify("⏳ "+(isRTL?"جارٍ تفعيل اشتراكك...":"Activating your subscription..."));
     if(pay){
-      fetch("https://ghallah-payments.netlify.app/.netlify/functions/whopPayment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pay})}).catch(()=>{});
+      fetch(PAY_API+"whopPayment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pay})}).catch(()=>{});
     }
     // إن لم يصل التفعيل خلال دقيقتين نُطمئن المستخدم بطريقة التواصل
     setTimeout(()=>{
@@ -764,27 +986,20 @@ function App() {
       pid = pend.id; st = "check";
     }
     if(st !== "paid" && st !== "check"){ localStorage.removeItem("ghallah_pending_payment"); notify("❌ لم تكتمل عملية الدفع" + (q.get("message") ? ": " + q.get("message") : "")); return; }
-    if(st === "paid") notify("⏳ جارٍ تفعيل اشتراكك...");
-    fetch("https://ghallah-payments.netlify.app/.netlify/functions/verifyMoyasarPayment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid})})
+    if(st === "paid"){
+      notify("⏳ جارٍ تفعيل اشتراكك...");
+      try{ localStorage.setItem("ghallah_pending_payment", JSON.stringify({id:pid, ts:Date.now()})); }catch(e){} // يُعاد التفعيل عند الفتح القادم إن تعذّر الآن
+    }
+    fetch(PAY_API+"verifyMoyasarPayment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:pid})})
       .then(r=>r.json())
       .then(d=>{
         if(d.ok){ localStorage.removeItem("ghallah_pending_payment"); setShowMoyasar(false); setShowPremium(false); notify("🎉 مرحباً بك في غلة المميز!"); }
         else if(st === "check"){ if(d.status && d.status !== "initiated") localStorage.removeItem("ghallah_pending_payment"); }
-        else notify("❌ تم الدفع لكن تعذّر التفعيل — تواصل معنا ورقم العملية: " + pid);
+        else notify("❌ تعذّر تأكيد الدفع — تواصل معنا ورقم العملية: " + pid);
       })
-      .catch(()=>notify("❌ تعذّر التفعيل — تواصل معنا ورقم العملية: " + pid));
+      .catch(()=>{ if(st === "paid") notify("❌ تعذّر الاتصال — سنعيد التفعيل عند فتح التطبيق مرة أخرى. رقم العملية: " + pid); });
   },[]);
 
-  // Sync to Firestore when data changes
-  useEffect(()=>{
-    if(!authUser || typeof db === "undefined") return;
-    const t = setTimeout(()=>{
-      db.collection("users").doc(authUser.uid).collection("data").doc("main")
-        .set({expenses, notes, goals}, {merge:true})
-        .catch(()=>{});
-    }, 2000);
-    return ()=>clearTimeout(t);
-  },[expenses, notes, goals, authUser]);
   useEffect(()=>{
     if(isPremium) {
     } else {
@@ -855,7 +1070,7 @@ function App() {
       setExpenses(p=>p.map(e=>e.id===newExp._editId ? {
         ...e, name:newExp.name, amount:parsedAmount, type:newExp.type,
         category:newExp.category, location:newExp.location||"",
-        date:newExp.date?(()=>{ const d=new Date(newExp.date); const offset=d.getTimezoneOffset()*60000; return new Date(d.getTime()+offset).toISOString(); })():e.date,
+        date:newExp.date?new Date(newExp.date).toISOString():e.date,
         account:newExp.account, note:newExp.note, qty:newExp.qty||"", paymentMethod:newExp.paymentMethod
       } : e));
       setNewExp({name:"",amount:"",category:0,location:"",account:"cash",note:"",qty:"",type:"expense",paymentMethod:"cash",date:""});
@@ -863,36 +1078,32 @@ function App() {
       return;
     }
 
-    setExpenses(p=>[{id:Date.now(),name:newExp.name,amount:parseFloat(newExp.amount),type:newExp.type,category:newExp.category,location:newExp.location||"",date:newExp.date?(()=>{ const d=new Date(newExp.date); const offset=d.getTimezoneOffset()*60000; return new Date(d.getTime()+offset).toISOString(); })():new Date().toISOString(),prevAmount:ex?ex.amount:null,account:newExp.account,note:newExp.note,qty:newExp.qty||"",paymentMethod:newExp.paymentMethod},...p]);
+    setExpenses(p=>[{id:Date.now(),name:newExp.name,amount:parseFloat(newExp.amount),type:newExp.type,category:newExp.category,location:newExp.location||"",date:newExp.date?new Date(newExp.date).toISOString():new Date().toISOString(),prevAmount:ex?ex.amount:null,account:newExp.account,note:newExp.note,qty:newExp.qty||"",paymentMethod:newExp.paymentMethod},...p]);
 
     // Community price comparison
-    if(typeof db !== "undefined" && newExp.name && parsedAmount > 0) {
-      const itemKey = newExp.name.trim().toLowerCase().replace(/\s+/g,"_").replace(/[^a-z0-9_\u0600-\u06ff]/g,"");
-      const priceRef2 = db.collection("community_prices").doc(itemKey);
-      priceRef2.get().then(doc => {
-        if(doc.exists) {
-          const data = doc.data();
+    // المصروفات فقط: لا نرسل الدخل (كالراتب) إلى متوسط الأسعار العام
+    const itemKey = newExp.name.trim().toLowerCase().replace(/\s+/g,"_").replace(/[^a-z0-9_\u0600-\u06ff]/g,"").slice(0,80);
+    if(typeof db !== "undefined" && newExp.type==="expense" && /[a-z0-9\u0600-\u06ff]/.test(itemKey) && !/^__.*__$/.test(itemKey)) {
+      const cur = langInfo.currencyCode, prices = db.collection("community_prices");
+      const itemName = newExp.name + (newExp.qty ? ` (${newExp.qty})` : "");
+      const share = isPremium || Math.random() < 0.5;
+      (async () => {
+        let ref = prices.doc(itemKey), doc = await ref.get();
+        if(doc.exists && doc.data().currency && doc.data().currency !== cur) {   // لا نخلط أسعار عملتين
+          ref = prices.doc(itemKey+"__"+cur.toLowerCase()); doc = await ref.get();
+        }
+        const data = doc.exists ? doc.data() : null;
+        if(data && data.count > 0 && data.total > 0) {
           const avg = data.total / data.count;
-          const diff = ((parsedAmount - avg) / avg * 100).toFixed(0);
-          const qty = newExp.qty ? ` (${newExp.qty})` : "";
-          if(Math.abs(diff) >= 1 || Math.abs(parsedAmount - avg) >= 0.5) {
-            if(parsedAmount > avg) {
-              setCommunityAlert({name:newExp.name+qty, price:parsedAmount, avg:Math.round(avg), diff:Math.abs(diff), type:"expensive", count:data.count});
-            } else {
-              setCommunityAlert({name:newExp.name+qty, price:parsedAmount, avg:Math.round(avg), diff:Math.abs(diff), type:"cheaper", count:data.count});
-            }
-          }
+          const diff = Math.abs((parsedAmount - avg) / avg * 100).toFixed(0);
+          if(diff >= 1 || Math.abs(parsedAmount - avg) >= 0.5)
+            setCommunityAlert({name:itemName, price:parsedAmount, avg:Math.round(avg), diff, type:parsedAmount>avg?"expensive":"cheaper", count:data.count});
         }
-        // Save this price anonymously
-        if(isPremium || Math.random() < 0.5) {
-          priceRef2.set({
-            total: (doc.exists ? doc.data().total : 0) + parsedAmount,
-            count: (doc.exists ? doc.data().count : 0) + 1,
-            currency: langInfo.currencyCode,
-            lastUpdated: new Date().toISOString()
-          }, {merge:true}).catch(()=>{});
+        if(share) {
+          const inc = firebase.firestore.FieldValue.increment;
+          await ref.set({total:data?inc(parsedAmount):parsedAmount, count:data?inc(1):1, currency:cur, lastUpdated:new Date().toISOString()}, {merge:true});
         }
-      }).catch(()=>{});
+      })().catch(()=>{});
     }
 
     setNewExp({name:"",amount:"",category:0,location:"",account:"cash",note:"",qty:"",type:"expense",paymentMethod:"cash",date:""});
@@ -1134,7 +1345,7 @@ function App() {
       setPosting(true);
       try {
         await db.collection("community_posts").add({
-          text: postText.trim(),
+          text: postText.trim().slice(0,500),
           date: new Date().toISOString(),
           country: langInfo.country || "",
           flag: langInfo.flag || "🌍",
@@ -1346,7 +1557,6 @@ function App() {
           {icon:"📊", ar:"مقارنة الأشهر",    en:"Monthly Comparison",  screen:"charts"},
           {icon:"📄", ar:"تقارير شاملة",     en:"Full Reports",        screen:"allReport"},
           {icon:"☁️", ar:"نسخ احتياطي",      en:"Cloud Backup",        screen:"backup"},
-          {icon:"📵", ar:"بدون إعلانات",     en:"No Ads",              screen:null},
         ];
 
         if(isPremium) {
@@ -1397,7 +1607,7 @@ function App() {
             ))
           )
           , React.createElement('div', {style:{background:"linear-gradient(135deg,#f59e0b,#d97706)",borderRadius:12,padding:11,textAlign:"center"}}
-            , React.createElement('div', {style:{fontSize:13,fontWeight:900,color:"#1a0a00"}}, isRTL?"اشترك الآن — ٧،٥ ر.س فقط / شهر ✨":"Subscribe Now — 7.5 SAR / month only ✨")
+            , React.createElement('div', {style:{fontSize:13,fontWeight:900,color:"#1a0a00"}}, isRTL?`اشترك الآن — ${isSAR?"6.52 ر.س":"2$"} فقط / شهر ✨`:`Subscribe Now — ${isSAR?"6.52 SAR":"$2"} / month only ✨`)
           )
         );
       })()
@@ -1730,14 +1940,14 @@ function App() {
 
   const ShoppingListScreen=()=>{
     const [shopItems, setShopItems] = React.useState(()=>{
-      try { return JSON.parse(localStorage.getItem("hs_shop")||"[]"); } catch{ return []; }
+      try { return JSON.parse(localStorage.getItem("hs_shop_"+dataUid)||"[]"); } catch{ return []; }
     });
     const [isListening, setIsListening] = React.useState(false);
     const inputRef = useRef(null);
 
     const saveItems = (items) => {
       setShopItems(items);
-      localStorage.setItem("hs_shop", JSON.stringify(items));
+      localStorage.setItem("hs_shop_"+dataUid, JSON.stringify(items));
     };
 
     const addItem = (text) => {
@@ -2104,8 +2314,8 @@ function App() {
         , React.createElement('div', { style: {fontSize:52,marginBottom:16},}, "☁️")
         , React.createElement('div', { style: {color:"#1E40AF",marginBottom:6,fontWeight:600},}, "Cloud Backup" )
         , React.createElement('div', { style: {color:"#6b7280",fontSize:12,marginBottom:20},}, new Date().toLocaleDateString())
-        , React.createElement('button', { onClick: ()=>notify("✅"), style: {width:"100%",background:"linear-gradient(135deg,#3B82F6,#2563EB)",border:"none",color:"#1a1a2e",padding:14,borderRadius:14,cursor:"pointer",fontSize:14,fontWeight:700,fontFamily:"inherit",marginBottom:10},}, "⬆️ " , t.backup)
-        , React.createElement('button', { onClick: ()=>notify("✅"), style: {width:"100%",background:"#f3f0ff",border:"1px solid #d4c9ff",color:"#1E40AF",padding:14,borderRadius:14,cursor:"pointer",fontSize:14,fontFamily:"inherit"},}, "⬇️ " , t.restore)
+        , React.createElement('button', { onClick: ()=>backupNow(false), style: {width:"100%",background:"linear-gradient(135deg,#3B82F6,#2563EB)",border:"none",color:"#ffffff",padding:14,borderRadius:14,cursor:"pointer",fontSize:14,fontWeight:700,fontFamily:"inherit",marginBottom:10},}, "⬆️ " , t.backup)
+        , React.createElement('button', { onClick: ()=>backupNow(true), style: {width:"100%",background:"#f3f0ff",border:"1px solid #d4c9ff",color:"#1E40AF",padding:14,borderRadius:14,cursor:"pointer",fontSize:14,fontFamily:"inherit"},}, "⬇️ " , t.restore)
       )
     )
   );
@@ -2175,8 +2385,8 @@ function App() {
                   notify("⚠️ "+(isRTL?"يرجى السماح بالتنبيهات من إعدادات المتصفح":"Allow notifications in browser settings"));
                 }
               },
-              style:{background:Notification&&Notification.permission==="granted"?"rgba(74,222,128,0.15)":"rgba(59,130,246,0.1)",border:`1px solid ${Notification&&Notification.permission==="granted"?"rgba(74,222,128,0.3)":"rgba(59,130,246,0.3)"}`,borderRadius:10,padding:"6px 14px",cursor:"pointer",fontSize:12,color:Notification&&Notification.permission==="granted"?"#16a34a":"#1D4ED8",fontFamily:"inherit",fontWeight:600}
-            }, Notification&&Notification.permission==="granted"?(isRTL?"مفعّل ✅":"Active ✅"):(isRTL?"تفعيل":"Enable"))
+              style:{background:("Notification" in window)&&Notification.permission==="granted"?"rgba(74,222,128,0.15)":"rgba(59,130,246,0.1)",border:`1px solid ${("Notification" in window)&&Notification.permission==="granted"?"rgba(74,222,128,0.3)":"rgba(59,130,246,0.3)"}`,borderRadius:10,padding:"6px 14px",cursor:"pointer",fontSize:12,color:("Notification" in window)&&Notification.permission==="granted"?"#16a34a":"#1D4ED8",fontFamily:"inherit",fontWeight:600}
+            }, ("Notification" in window)&&Notification.permission==="granted"?(isRTL?"مفعّل ✅":"Active ✅"):(isRTL?"تفعيل":"Enable"))
           )
           , React.createElement('div', {style:{fontSize:11,color:"#9ca3af",background:"rgba(59,130,246,0.05)",borderRadius:8,padding:"8px 10px"}},
             isRTL?"📱 ستصلك تذكيرات ذكية لتسجيل مصاريفك يومياً":"📱 Smart reminders to log your daily expenses"
@@ -3152,11 +3362,11 @@ function App() {
         },
         {
           title: isRTL?"٣. الاشتراك المميز":"3. Premium Subscription",
-          body: isRTL?"الاشتراك المميز شهري بسعر ٧،٥ ريال سعودي (ما يعادل ٢ دولار أمريكي). يمكن إلغاء الاشتراك في أي وقت. لا تُقدَّم استردادات للفترات المنتهية.":"Premium subscription is 7.5 SAR / $2 per month. Cancel anytime. No refunds for completed billing periods."
+          body: isRTL?"الاشتراك المميز: 6.52 ريال شهرياً أو 56.52 ريال سنوياً داخل السعودية عبر ميسر ولا يتجدد تلقائياً، و2 دولار شهرياً أو 17 دولاراً سنوياً دولياً عبر Whop ويتجدد تلقائياً حتى تلغيه. يمكن إلغاء الاشتراك في أي وقت. لا تُقدَّم استردادات للفترات المنتهية.":"Premium costs SAR 6.52 per month or SAR 56.52 per year in Saudi Arabia via Moyasar (no automatic renewal), and $2 per month or $17 per year internationally via Whop (renews automatically until cancelled). Cancel anytime. No refunds for completed billing periods."
         },
         {
           title: isRTL?"٤. البيانات والخصوصية":"4. Data & Privacy",
-          body: isRTL?"بياناتك المالية تُخزَّن محلياً على جهازك. لا نشارك بياناتك مع أطراف ثالثة. راجع سياسة الخصوصية للمزيد.":"Your financial data is stored locally on your device. We do not share your data with third parties. See Privacy Policy for details."
+          body: isRTL?"تُحفظ بياناتك المالية على جهازك وتُزامَن إلى حسابك في Google Firestore. راجع سياسة الخصوصية للمزيد.":"Your financial data is saved on your device and synced to your account in Google Firestore. See the Privacy Policy for details."
         },
         {
           title: isRTL?"٥. إخلاء المسؤولية":"5. Disclaimer",
@@ -3214,31 +3424,31 @@ function App() {
   const PrivacyScreen=()=>(
     React.createElement('div', null
       , React.createElement('div', {style:{fontSize:16,fontWeight:800,color:"#1e3a5f",marginBottom:16}}, "🔒 ", isRTL?"سياسة الخصوصية":"Privacy Policy")
-      , React.createElement('div', {style:{fontSize:11,color:"#9ca3af",marginBottom:20}}, isRTL?"آخر تحديث: مارس 2026":"Last updated: March 2026")
+      , React.createElement('div', {style:{fontSize:11,color:"#9ca3af",marginBottom:20}}, isRTL?"آخر تحديث: ديسمبر 2026":"Last updated: December 2026")
       , [
         {
           title: isRTL?"١. البيانات التي نجمعها":"1. Data We Collect",
-          body: isRTL?"• بيانات المعاملات المالية التي تدخلها\n• تفضيلات اللغة والمظهر\n• بيانات الاشتراك (عبر Lemon Squeezy)\n• الموقع الجغرافي (اختياري، عند الطلب فقط)":"• Financial transaction data you enter\n• Language and appearance preferences\n• Subscription data (via Lemon Squeezy)\n• Location (optional, only when requested)"
+          body: isRTL?"• الاسم والبريد الإلكتروني\n• بيانات المعاملات المالية التي تدخلها\n• تفضيلات اللغة والمظهر\n• حالة الاشتراك (عبر ميسر أو Whop)\n• إحصاءات الاستخدام (Google Analytics)\n• الموقع الجغرافي (اختياري، عند الطلب فقط)":"• Name and email\n• Financial transaction data you enter\n• Language and appearance preferences\n• Subscription status (via Moyasar or Whop)\n• Usage analytics (Google Analytics)\n• Location (optional, only when requested)"
         },
         {
           title: isRTL?"٢. كيف نستخدم البيانات":"2. How We Use Data",
-          body: isRTL?"بياناتك المالية تُخزَّن محلياً على جهازك فقط ولا تُرسَل لخوادمنا. نستخدم Lemon Squeezy لمعالجة المدفوعات بأمان.":"Your financial data is stored locally on your device only and never sent to our servers. We use Lemon Squeezy to securely process payments."
+          body: isRTL?"تُحفظ بياناتك المالية على جهازك وتُزامَن إلى حسابك في قاعدة بيانات Google Firestore لتظهر على أجهزتك. ولا يستطيع مستخدم آخر قراءتها. تُدخل بيانات البطاقة لدى ميسر أو Whop مباشرة، ولا تمر بخوادمنا.":"Your financial data is saved on your device and synced to your account in a Google Firestore database so it appears on your devices. Other users cannot read it. Card details are entered directly with Moyasar or Whop and do not pass through our servers."
         },
         {
           title: isRTL?"٣. مشاركة البيانات":"3. Data Sharing",
-          body: isRTL?"لا نبيع بياناتك ولا نشاركها مع أطراف ثالثة إلا:\n• Lemon Squeezy لمعالجة الدفع\n• عند الإلزام القانوني":"We never sell your data. We only share with:\n• Lemon Squeezy for payment processing\n• When legally required"
+          body: isRTL?"لا نبيع بياناتك. الجهات التي تعالج بيانات محدودة لتشغيل الخدمة:\n• Google (الدخول والتخزين والإحصاءات)\n• ميسر وWhop لمعالجة الدفع، وNetlify لتفعيل الاشتراك\n• OpenStreetMap عند استخدام الموقع\n• متوسط أسعار المجتمع: قد يُضاف اسم المصروف وسعره دون ربطه بحسابك\n• عند الإلزام القانوني":"We never sell your data. Providers that process limited data to run the service:\n• Google (sign-in, storage, analytics)\n• Moyasar and Whop for payments, Netlify for subscription activation\n• OpenStreetMap when you use location\n• Community price average: an expense name and price may be added without being linked to your account\n• When legally required"
         },
         {
           title: isRTL?"٤. أمان البيانات":"4. Data Security",
-          body: isRTL?"نستخدم تشفير البيانات المحلية. اتصالات التطبيق محمية بـ HTTPS. مفاتيح API مؤمنة ومحمية.":"We use local data encryption. App communications are protected by HTTPS. API keys are secured and protected."
+          body: isRTL?"تُنقل البيانات عبر HTTPS وتُشفَّر على خوادم Google. النسخة المحفوظة على جهازك غير مشفّرة، فاحمِ جهازك بقفل الشاشة.":"Data is sent over HTTPS and encrypted on Google's servers. The copy on your device is not encrypted, so protect your device with a screen lock."
         },
         {
           title: isRTL?"٥. حقوقك":"5. Your Rights",
-          body: isRTL?"يمكنك حذف جميع بياناتك من خلال مسح بيانات التطبيق من المتصفح. لا نحتفظ بنسخ من بياناتك على خوادمنا.":"You can delete all your data by clearing app data from your browser. We do not keep copies of your data on our servers."
+          body: isRTL?"مسح بيانات المتصفح يحذف نسخة الجهاز فقط. لحذف حسابك وبياناتك السحابية راسلنا من بريدك المسجل: ghallah3m2026@gmail.com":"Clearing browser data removes only the copy on your device. To delete your account and cloud data, email us from your registered address: ghallah3m2026@gmail.com"
         },
         {
           title: isRTL?"٦. ملفات الكوكيز":"6. Cookies",
-          body: isRTL?"لا نستخدم ملفات كوكيز. نستخدم localStorage فقط لحفظ بيانات التطبيق محلياً.":"We do not use cookies. We only use localStorage to save app data locally."
+          body: isRTL?"نستخدم التخزين المحلي لحفظ بياناتك وتفضيلاتك، ويستخدم Google Analytics ملفات تعريف ارتباط لقياس الاستخدام.":"We use local storage to keep your data and preferences, and Google Analytics uses cookies to measure usage."
         },
         {
           title: isRTL?"٧. التواصل":"7. Contact",
@@ -3263,7 +3473,7 @@ function App() {
     const catIcons = ["🍔","🚗","👕","🎬","💊","📚","🏠","💡","📦","☕","🛒","💄","🎮","✈️","🏋️","🐾","🎁","🍕","🏪","💰","🎓","👶","🏥","⚽","🎵","🌿","🍎","🏨","💻","📱"];
 
     const save = () => { setCustomCats([...activeCats]); notify("✅"); };
-    const reset = () => { setCustomCats(null); _save("hs_cats", null); notify("✅"); };
+    const reset = () => { setCustomCats(null); notify("✅"); };
 
     return React.createElement('div', null
       , React.createElement('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}
@@ -3301,7 +3511,6 @@ function App() {
                 const updated=[...activeCats];
                 updated[editIdx]=editVal;
                 setCustomCats(updated);
-                _save("hs_cats",updated);
                 setEditIdx(null);
                 notify("✅");
               },
@@ -3323,7 +3532,6 @@ function App() {
                 if(!newCat.trim()) return;
                 const updated=[...activeCats, newCat.trim()];
                 setCustomCats(updated);
-                _save("hs_cats",updated);
                 setNewCat("");
                 setShowAddCat(false);
                 notify("✅ "+(isRTL?"تمت الإضافة":"Added!"));
@@ -3531,14 +3739,14 @@ function App() {
           ? React.createElement(React.Fragment,null,
               row(isRTL?"الخطة":"Plan", planName),
               subInfo && subInfo.activatedAt ? row(isRTL?"تاريخ التفعيل":"Activated", fmt(subInfo.activatedAt)) : null,
-              subInfo && subInfo.expiresAt ? row(isRTL?"ينتهي في":"Expires", fmt(subInfo.expiresAt)) : null)
+              subExpiryMs(subInfo) ? row(isRTL?"ينتهي في":"Expires", fmt(subExpiryMs(subInfo))) : null)
           : React.createElement('div',{style:{padding:"12px 0"}},
               React.createElement('div',{style:{fontSize:13,color:"#6b7280",marginBottom:10}}, isRTL?"أنت على الخطة المجانية":"You are on the free plan"),
               React.createElement('button',{onClick:()=>setShowPremium(true),style:{width:"100%",background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#fff",border:"none",borderRadius:12,padding:12,cursor:"pointer",fontFamily:"inherit",fontWeight:700}}, isRTL?"⭐ الترقية للمميز":"⭐ Upgrade"))
       ),
       React.createElement('button',{onClick:resetPw,style:btn}, "🔑 ", isRTL?"تغيير كلمة المرور":"Change password"),
       React.createElement('div',{style:{fontSize:11,color:"#9ca3af",textAlign:"center",margin:"6px 0 14px"}}, isRTL?"عند التواصل مع الدعم أرسل رقم الحساب لنساعدك بسرعة":"Share your Account ID when contacting support"),
-      React.createElement('button',{onClick:()=>{ if(typeof auth!=="undefined") auth.signOut(); },style:{...btn,color:"#ef4444",border:"1px solid rgba(239,68,68,0.25)",background:"rgba(239,68,68,0.06)"}}, "🚪 ", isRTL?"تسجيل الخروج":"Sign out")
+      React.createElement('button',{onClick:()=>{ signOutSafely(); },style:{...btn,color:"#ef4444",border:"1px solid rgba(239,68,68,0.25)",background:"rgba(239,68,68,0.06)"}}, "🚪 ", isRTL?"تسجيل الخروج":"Sign out")
     );
   };
 
@@ -3719,10 +3927,10 @@ function App() {
           , landingLang==="en"
             ? React.createElement('div', null
                 , React.createElement('div', {style:{fontSize:28,fontWeight:900,color:"#F5D76E"}}, "$2 / month")
-                , React.createElement('div', {style:{fontSize:11,color:"#93C5FD",marginTop:2}}, "≈ 7.5 SAR · Less than a cup of coffee!")
+                , React.createElement('div', {style:{fontSize:11,color:"#93C5FD",marginTop:2}}, "6.52 SAR in Saudi Arabia · Less than a cup of coffee!")
               )
             : React.createElement('div', null
-                , React.createElement('div', {style:{fontSize:28,fontWeight:900,color:"#F5D76E"}}, "٧،٥ ر.س / شهر")
+                , React.createElement('div', {style:{fontSize:28,fontWeight:900,color:"#F5D76E"}}, "6.52 ر.س / شهر")
                 , React.createElement('div', {style:{fontSize:11,color:"#93C5FD",marginTop:2}}, "☕ أقل من سعر كوب قهوة!")
               )
         )
@@ -3884,7 +4092,7 @@ function App() {
             style:{background:darkMode?"rgba(255,255,255,0.1)":"rgba(0,0,0,0.06)",border:"none",borderRadius:10,width:34,height:34,cursor:"pointer",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center"}
           }, darkMode?"☀️":"🌙")
         , authUser && React.createElement('button', {
-            onClick:()=>{ if(typeof auth!=="undefined") auth.signOut(); },
+            onClick:()=>{ signOutSafely(); },
             style:{background:"rgba(239,68,68,0.1)",border:"1px solid rgba(239,68,68,0.2)",borderRadius:10,padding:"4px 10px",cursor:"pointer",fontSize:11,color:"#ef4444",fontFamily:"inherit"}
           }, isRTL?"خروج":"Logout")
         , isPremium?React.createElement('span', { style: {fontSize:16},}, "💎"):(
@@ -3908,7 +4116,6 @@ function App() {
             )
             , MENU_ITEMS.map(item=>(
               React.createElement('div', { key: item.key, className: "mi", onClick: ()=>{
-                if(item.key==="removeAds"){if(!isPremium)setShowPremium(true);else notify("✅");setShowMenu(false);return;}
                 setScreen(item.key);setShowMenu(false);
               },}
                 , React.createElement('span', { style: {fontSize:18},}, item.icon)
@@ -4197,13 +4404,12 @@ function App() {
                  , isRTL?"أقل من سعر كوب قهوة في الشهر!":"Less than a cup of coffee a month!"
               )
               , React.createElement('div', { style: {fontSize:11,color:"#6b7280",marginTop:3},}
-                , isRTL?"٧،٥ ر.س · ~٢$ فقط 🌍":"7.5 SAR · ~$2 only 🌍"
+                , isSAR?(isRTL?"المبلغ المعروض هو ما يُخصم فعلياً":"The price shown is what you are charged"):(isRTL?"2$ شهرياً 🌍":"$2 per month 🌍")
               )
             )
 
             /* Features */
             , [
-              {icon:"📵",ar:"إزالة الإعلانات",       en:"Remove Ads"},
               {icon:"📄",ar:"تقارير شاملة",           en:"Full Reports"},
               {icon:"🛍️",ar:"سوق غلة — شارك التخفيضات والتجارب", en:"Ghallah Market — Share deals & tips"},
               {icon:"🤖",ar:"تعرف ذكي بالكاميرا",     en:"AI Camera Recognition"},
@@ -4226,9 +4432,9 @@ function App() {
                 /* Monthly */
                 , React.createElement('div', { style: {background:"#f3f0ff",border:"1px solid #d4c9ff",borderRadius:16,padding:"14px 12px",textAlign:"center"},}
                   , React.createElement('div', { style: {fontSize:11,color:"#6b7280",marginBottom:6},}, isRTL?"شهري":"Monthly")
-                  , React.createElement('div', { style: {fontSize:26,fontWeight:900,color:"#1a1a2e"},}, "$2")
+                  , React.createElement('div', { style: {fontSize:26,fontWeight:900,color:"#1a1a2e"},}, isSAR?(isRTL?"6.52 ر.س":"6.52 SAR"):"$2")
                   , React.createElement('div', { style: {fontSize:10,color:"#6b7280",marginTop:2},}, "/ " , t.month)
-                  , React.createElement('button', { onClick: ()=>openPaddleCheckout(), style: {marginTop:10,width:"100%",background:"#e8e3ff",border:"1px solid rgba(255,255,255,0.15)",color:"#1E40AF",padding:"8px 0",borderRadius:10,cursor:"pointer",fontFamily:"inherit",fontSize:12},}
+                  , React.createElement('button', { onClick: ()=>startCheckout("monthly"), style: {marginTop:10,width:"100%",background:"#e8e3ff",border:"1px solid rgba(255,255,255,0.15)",color:"#1E40AF",padding:"8px 0",borderRadius:10,cursor:"pointer",fontFamily:"inherit",fontSize:12},}
                     , t.upgrade
                   )
                 )
@@ -4236,12 +4442,12 @@ function App() {
                 /* Yearly */
                 , React.createElement('div', { style: {background:"linear-gradient(135deg,rgba(245,158,11,0.15),rgba(251,191,36,0.1))",border:"1px solid rgba(245,158,11,0.4)",borderRadius:16,padding:"14px 12px",textAlign:"center",position:"relative"},}
                   , React.createElement('div', { style: {position:"absolute",top:-10,left:"50%",transform:"translateX(-50%)",background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#1a0a00",fontSize:9,fontWeight:800,padding:"3px 10px",borderRadius:20,whiteSpace:"nowrap"},}
-                    , isRTL?"وفّر 29%":"Save 29%", " 🔥"
+                    , isRTL?`وفّر ${isSAR?28:29}%`:`Save ${isSAR?28:29}%`, " 🔥"
                   )
                   , React.createElement('div', { style: {fontSize:11,color:"#f59e0b",marginBottom:6},}, isRTL?"سنوي":"Yearly")
-                  , React.createElement('div', { style: {fontSize:26,fontWeight:900,color:"#fbbf24"},}, "$17")
-                  , React.createElement('div', { style: {fontSize:10,color:"#6b7280",marginTop:2,textDecoration:"line-through"},}, "$24 ", isRTL?"بدون خصم":"full price")
-                  , React.createElement('button', { onClick: ()=>openPaddleCheckout(), style: {marginTop:10,width:"100%",background:"linear-gradient(135deg,#f59e0b,#d97706)",border:"none",color:"#1a0a00",padding:"8px 0",borderRadius:10,cursor:"pointer",fontFamily:"inherit",fontSize:12,fontWeight:700},}, "✨ "
+                  , React.createElement('div', { style: {fontSize:26,fontWeight:900,color:"#fbbf24"},}, isSAR?(isRTL?"56.52 ر.س":"56.52 SAR"):"$17")
+                  , React.createElement('div', { style: {fontSize:10,color:"#6b7280",marginTop:2,textDecoration:"line-through"},}, isSAR?"78.24 ":"$24 ", isRTL?"بدون خصم":"full price")
+                  , React.createElement('button', { onClick: ()=>startCheckout("yearly"), style: {marginTop:10,width:"100%",background:"linear-gradient(135deg,#f59e0b,#d97706)",border:"none",color:"#1a0a00",padding:"8px 0",borderRadius:10,cursor:"pointer",fontFamily:"inherit",fontSize:12,fontWeight:700},}, "✨ "
                      , t.upgrade
                   )
                 )
@@ -4250,7 +4456,7 @@ function App() {
             )
 
             /* Currency Converter */
-            , React.createElement('div', {style:{background:"#f8faff",borderRadius:14,padding:"12px",marginBottom:12,border:"1px solid #DBEAFE"}}
+            , !isSAR && React.createElement('div', {style:{background:"#f8faff",borderRadius:14,padding:"12px",marginBottom:12,border:"1px solid #DBEAFE"}}
               , React.createElement('div', {style:{fontSize:11,color:"#6b7280",marginBottom:8,fontWeight:600,textAlign:"center"}}, isRTL?"💱 حوّل السعر لعملتك":"💱 Convert to your currency")
               , React.createElement('div', {style:{display:"flex",gap:8,alignItems:"center"}}
                 , React.createElement('div', {style:{flex:1,background:"white",borderRadius:10,padding:"8px 12px",border:"1px solid #DBEAFE",textAlign:"center"}}
@@ -4287,7 +4493,7 @@ function App() {
                     if(!authUser){ notify(isRTL?"سجل دخولك أولاً":"Please sign in first"); return; }
                     db.collection("users").doc(authUser.uid).collection("data").doc("subscription").get()
                       .then(doc=>{
-                        if(doc.exists && doc.data().isPremium===true && (!doc.data().expiresAt || new Date(doc.data().expiresAt) > new Date())){
+                        if(doc.exists && subActive(doc.data())){
                           setIsPremium(true);
                           setShowPremium(false);
                           notify("✅ "+(isRTL?"تم استعادة اشتراكك!":"Subscription restored!"));
@@ -4313,86 +4519,13 @@ function App() {
         )
         , React.createElement('div', {style:{background:"#f0fdf4",borderRadius:14,padding:"12px 16px",marginBottom:16,textAlign:"center"}}
           , React.createElement('div', {style:{fontSize:13,color:"#6b7280",marginBottom:4}}, moyasarPlan==="monthly"?"الاشتراك الشهري":"الاشتراك السنوي")
-          , React.createElement('div', {style:{fontSize:28,fontWeight:900,color:"#15803d"}}, moyasarPlan==="monthly"?"6.52 ر.س":"56.52 ر.س")
-          , React.createElement('div', {style:{fontSize:11,color:"#6b7280"}}, moyasarPlan==="monthly"?"(= 7.5 ريال شاملة الضريبة)":"(= 65 ريال شاملة الضريبة)")
-        )
-        , React.createElement('div', {style:{marginBottom:12}}
-          , React.createElement('label', {style:{fontSize:12,color:"#6b7280",display:"block",marginBottom:4}}, "اسم حامل البطاقة")
-          , React.createElement('input', {className:"inp", placeholder:"الاسم كما في البطاقة", value:cardName, onChange:e=>setCardName(e.target.value)})
-        )
-        , React.createElement('div', {style:{marginBottom:12}}
-          , React.createElement('label', {style:{fontSize:12,color:"#6b7280",display:"block",marginBottom:4}}, "رقم البطاقة")
-          , React.createElement('input', {className:"inp", placeholder:"XXXX XXXX XXXX XXXX", maxLength:19, value:cardNumber, onChange:e=>setCardNumber(e.target.value.replace(/\D/g,"").replace(/(\d{4})/g,"$1 ").trim()), dir:"ltr"})
-        )
-        , React.createElement('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:16}}
-          , React.createElement('div', null
-            , React.createElement('label', {style:{fontSize:12,color:"#6b7280",display:"block",marginBottom:4}}, "تاريخ الانتهاء")
-            , React.createElement('input', {className:"inp", placeholder:"MM/YY", maxLength:5, value:cardExpiry, onChange:e=>{let v=e.target.value.replace(/\D/g,"");if(v.length>=2)v=v.slice(0,2)+"/"+v.slice(2);setCardExpiry(v);}, dir:"ltr"})
-          )
-          , React.createElement('div', null
-            , React.createElement('label', {style:{fontSize:12,color:"#6b7280",display:"block",marginBottom:4}}, "CVV")
-            , React.createElement('input', {className:"inp", placeholder:"XXX", maxLength:4, value:cardCVV, onChange:e=>setCardCVV(e.target.value.replace(/\D/g,"")), dir:"ltr", type:"password"})
-          )
+          , React.createElement('div', {style:{fontSize:28,fontWeight:900,color:"#15803d"}}, SAR_PLANS[moyasarPlan].label+" ر.س")
+          , React.createElement('div', {style:{fontSize:11,color:"#6b7280"}}, "هذا هو المبلغ الذي سيُخصم من بطاقتك · لا يتجدد تلقائياً")
         )
         , React.createElement('div', {style:{background:"#EFF6FF",borderRadius:10,padding:"10px",marginBottom:16,fontSize:11,color:"#1D4ED8",textAlign:"center"}}
           , "🔒 مدفوعاتك آمنة ومشفرة بواسطة ميسر المالية · مرخصة من ساما"
         )
-        , React.createElement('button', {
-            onClick: async ()=>{
-              if(moyasarLoading) return;
-              if(!cardNumber||!cardName||!cardExpiry||!cardCVV){ notify("❌ يرجى تعبئة جميع الحقول"); return; }
-              setMoyasarLoading(true);
-              try {
-                const amount = moyasarPlan==="monthly" ? 652 : 5652; // بالهللة
-                const [mm,yy] = cardExpiry.split("/");
-                const res = await fetch("https://ghallah-payments.netlify.app/.netlify/functions/createMoyasarPayment", {
-                  method:"POST",
-                  headers:{"Content-Type":"application/json"},
-                  body: JSON.stringify({
-                    amount, currency:"SAR",
-                    description: "غلة " + (moyasarPlan==="monthly"?"شهري":"سنوي"),
-                    userId: authUser?.uid || "",
-                    plan: moyasarPlan,
-                    source:{
-                      type:"creditcard",
-                      name:cardName,
-                      number:cardNumber.replace(/\s/g,""),
-                      cvc:cardCVV,
-                      month:mm,
-                      year:"20"+yy
-                    }
-                  })
-                });
-                const data = await res.json();
-                console.log("Moyasar response:", JSON.stringify(data));
-                if(data.status==="paid") {
-                  const vr = await fetch("https://ghallah-payments.netlify.app/.netlify/functions/verifyMoyasarPayment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:data.id})});
-                  const vd = await vr.json();
-                  if(!vd.ok){ notify("❌ تم الدفع لكن تعذّر تفعيل الاشتراك — تواصل معنا ورقم العملية: "+data.id); setMoyasarLoading(false); return; }
-                  setShowMoyasar(false);
-                  setShowPremium(false);
-                  notify("🎉 مرحباً بك في غلة المميز!");
-                } else if(data.status==="initiated" && data.source?.transaction_url) {
-                  notify("🔐 جارٍ تحويلك لصفحة التحقق من البنك...");
-                  try{ localStorage.setItem("ghallah_pending_payment", JSON.stringify({id:data.id, ts:Date.now()})); }catch(e){}
-                  window.location.href = data.source.transaction_url;
-                } else if(data.errors) {
-                  const errMsg = Object.values(data.errors).flat().join(" | ");
-                  notify("❌ " + errMsg);
-                } else if(data.message) {
-                  notify("❌ " + data.message);
-                } else {
-                  notify("❌ فشلت العملية — تأكد من بيانات البطاقة");
-                }
-              } catch(e) {
-                notify("❌ حدث خطأ في الاتصال");
-              }
-              setMoyasarLoading(false);
-            },
-            style:{width:"100%",background:"linear-gradient(135deg,#1D4ED8,#1e40af)",border:"none",color:"white",padding:14,borderRadius:14,cursor:"pointer",fontSize:15,fontWeight:700,fontFamily:"inherit"}
-          }
-          , moyasarLoading ? "⏳ جارٍ المعالجة..." : "💳 ادفع الآن"
-        )
+        , authUser && React.createElement(MoyasarForm, {plan:moyasarPlan, uid:authUser.uid})
       )
     )
 
@@ -4457,7 +4590,7 @@ function App() {
         , React.createElement('button', {
           onClick:()=>{ setShowLimitAlert(false); setShowPremium(true); },
           style:{width:"100%",background:"linear-gradient(135deg,#f59e0b,#d97706)",border:"none",color:"#1a0a00",padding:14,borderRadius:14,cursor:"pointer",fontSize:15,fontWeight:900,fontFamily:"inherit",marginBottom:10}
-        }, "✨ ", isRTL?"اشترك الآن — ٧،٥ ر.س فقط":"Subscribe Now — 7.5 SAR only")
+        }, "✨ ", isRTL?`اشترك الآن — ${isSAR?"6.52 ر.س":"2$"} فقط`:`Subscribe Now — ${isSAR?"6.52 SAR":"$2"} only`)
         , React.createElement('button', {onClick:()=>setShowLimitAlert(false), style:{background:"none",border:"none",color:"#9ca3af",fontSize:13,cursor:"pointer",fontFamily:"inherit"}},
           isRTL?"ليس الآن":"Not now"
         )
@@ -4465,7 +4598,7 @@ function App() {
     )
 
     /* FLOATING ADD BUTTON */
-    , screen==="home" && React.createElement('button', {
+    , screen==="home" && !showMoyasar && !showPremium && React.createElement('button', {
         onClick: ()=>setShowAdd(true),
         style: {
           position:"fixed", bottom:28, right:24,
