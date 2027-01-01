@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.median.ghallah",
+      "sha256_cert_fingerprints": ["6C:56:88:A4:1B:F7:CD:E5:1A:22:53:48:47:16:8B:BB:F3:43:BE:00:08:91:17:CD:DD:F9:31:7F:26:6D:29:BC"]
+    }
+  }
+]
