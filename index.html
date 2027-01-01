@@ -326,6 +326,20 @@ const subExpiryMs = (d) => {
 };
 const subActive = (d) => subExpiryMs(d) > Date.now();
 
+// ══ الدفع عبر Google Play (داخل تطبيق المتجر فقط) ══
+// تطبيق المتجر يفتح الموقع من com.median.ghallah أو بالرابط ?source=play
+const IN_PLAY = (()=>{ try {
+  if(document.referrer.startsWith("android-app://com.median.ghallah") || new URLSearchParams(window.location.search).get("source")==="play") sessionStorage.setItem("ghallah_play","1");
+  return sessionStorage.getItem("ghallah_play")==="1";
+} catch(e){ return false; } })();
+const PLAY_SKU = {monthly:"ghallah_monthly", yearly:"ghallah_yearly"};
+const PLAY_METHOD = "https://play.google.com/billing";
+const PLAY_MANAGE = "https://play.google.com/store/account/subscriptions?package=com.median.ghallah";
+const playService = () => IN_PLAY && "getDigitalGoodsService" in window ? window.getDigitalGoodsService(PLAY_METHOD) : Promise.reject(new Error("unavailable"));
+const verifyPlay = (user, body) => user.getIdToken()
+  .then(idToken=>fetch(PAY_API+"googlePlay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken, ...body})}))
+  .then(r=>r.json());
+
 // ══════════════════════════════════════════════════════
 //  نموذج ميسر: بيانات البطاقة تذهب من المتصفح إلى ميسر مباشرة
 // ══════════════════════════════════════════════════════
@@ -588,7 +602,7 @@ function DeleteAccountSheet({isRTL, email, sub, onClose, onDelete}) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const L = (a,b) => isRTL?a:b;
-  const whop = sub && sub.provider==="whop";
+  const whop = sub && sub.provider==="whop", play = sub && sub.provider==="google";
   const go = async () => {
     if(busy || !sure || !pw) return;
     setBusy(true); setErr("");
@@ -609,7 +623,8 @@ function DeleteAccountSheet({isRTL, email, sub, onClose, onDelete}) {
       React.createElement('div', {style:p}, L("سيُحذف حسابك ومعاملاتك وملاحظاتك وأهدافك من السحابة ومن هذا الجهاز. لا يمكن استرجاعها بعد الحذف.","Your account, transactions, notes and goals will be deleted from the cloud and this device. This cannot be undone.")),
       React.createElement('div', {style:p}, L("إن كنت مسجّلًا على أجهزة أخرى فسجّل الخروج منها أولًا. وإن سبق أن اشتركت فنحتفظ بسجل الدفع (الخطة والتاريخ ورقم العملية) كسجل مالي.","If you are signed in on other devices, sign out there first. If you ever subscribed, we keep the payment record (plan, date and payment ID) as a financial record.")),
       sub && React.createElement('div', {style:{background:"#fff7ed",border:"1px solid #fdba74",borderRadius:12,padding:"12px 14px",marginBottom:12,fontSize:14,fontWeight:700,color:"#9a3412",lineHeight:1.7}},
-        whop ? L("⚠️ حذف الحساب لا يوقف الخصم من Whop. ألغِ اشتراكك من حسابك في Whop أولًا.","⚠️ Deleting your account does not stop Whop charges. Cancel your subscription in your Whop account first.")
+        play ? L("⚠️ حذف الحساب لا يوقف الخصم من Google Play. ألغِ اشتراكك من «اشتراكات Google Play» أولًا.","⚠️ Deleting your account does not stop Google Play charges. Cancel it in Google Play subscriptions first.")
+             : whop ? L("⚠️ حذف الحساب لا يوقف الخصم من Whop. ألغِ اشتراكك من حسابك في Whop أولًا.","⚠️ Deleting your account does not stop Whop charges. Cancel your subscription in your Whop account first.")
              : L("⚠️ لديك اشتراك سارٍ، وستفقد المدة المتبقية منه.","⚠️ You have an active subscription and will lose the remaining time.")),
       React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:6}}, L("كلمة المرور للحساب ","Password for "), React.createElement('b', {dir:"ltr"}, email)),
       React.createElement('input', {type:"password",value:pw,onChange:e=>{setPw(e.target.value);setErr("");},autoComplete:"current-password",dir:"ltr",style:{...AUTH_INPUT,marginBottom:14}}),
@@ -626,6 +641,7 @@ function App() {
   const startCheckout = (plan="monthly") => {
     // السعوديون → ميسر | الدوليون → Whop
     if(!authUser){ notify("⚠️ "+(isRTL?"سجّل دخولك أولاً ليُربط الاشتراك بحسابك":"Please sign in first")); return; }
+    if(IN_PLAY){ buyOnPlay(plan); return; }
     if(langInfo.currencyCode === "SAR") {
       setMoyasarPlan(plan);
       setShowMoyasar(true);
@@ -643,6 +659,39 @@ function App() {
         })
         .catch(()=>notify("❌ "+(isRTL?"خطأ في الاتصال":"Connection error")));
     }
+  };
+
+  // ── الشراء من Google Play ──
+  const buyOnPlay = async (plan) => {
+    if(isPremium){ notify("✅ "+(isRTL?"اشتراكك فعّال بالفعل":"Your subscription is already active")); return; }
+    if(!playPrices || !playPrices[plan] || typeof PaymentRequest==="undefined"){
+      notify("⚠️ "+(isRTL?"الدفع غير متاح الآن. حدّث تطبيق Chrome ومتجر Google Play ثم حاول مرة أخرى":"Payment is unavailable. Update Chrome and Google Play, then try again")); return;
+    }
+    const user = authUser;
+    let res;
+    try {
+      res = await new PaymentRequest([{supportedMethods:PLAY_METHOD, data:{sku:PLAY_SKU[plan]}}], {total:{label:"Total",amount:{currency:"USD",value:"0"}}}).show();
+    } catch(e) {
+      if(e && e.name==="AbortError") return;             // أغلق المستخدم النافذة
+      notify("❌ "+(isRTL?"تعذّر فتح نافذة الدفع، حاول مرة أخرى":"Could not open payment, try again")); return;
+    }
+    notify("⏳ "+(isRTL?"جارٍ تفعيل اشتراكك...":"Activating your subscription..."));
+    const d = await verifyPlay(user, {purchaseToken:res.details.purchaseToken}).catch(()=>({}));
+    await res.complete(d.ok?"success":"unknown").catch(()=>{});
+    if(d.ok){ setShowPremium(false); notify("🎉 "+(isRTL?"مرحباً بك في غلة المميز!":"Welcome to Ghallah Premium!")); }
+    else if(d.error==="pending") notify("⏳ "+(isRTL?"الدفع قيد المعالجة لدى Google. سيُفعَّل اشتراكك بعد اكتماله":"Google is processing the payment. Your plan starts when it completes"));
+    else if(d.error==="other account") notify("⚠️ "+(isRTL?"هذا الاشتراك مرتبط بحساب غلة آخر. اضغط «استعادة الاشتراك السابق» لنقله":"This subscription belongs to another Ghallah account. Tap Restore Purchase to move it"));
+    else notify("⚠️ "+(isRTL?"تم الدفع ولم يكتمل التفعيل. سنعيد المحاولة عند فتح التطبيق":"Paid, but activation did not finish. We will retry when you reopen the app"));
+  };
+  // يسجّل مشتريات هذا الجهاز لدى الخادم: بعد انقطاع أو تجديد، أو عند «استعادة الاشتراك»
+  const syncPlay = async (user, transfer) => {
+    const list = await (await playService()).listPurchases();
+    let last = null;
+    for(const x of list.filter(x=>Object.values(PLAY_SKU).includes(x.itemId))) {
+      last = await verifyPlay(user, {purchaseToken:x.purchaseToken, ...(transfer?{transfer:true}:{})});
+      if(last.ok) return last;
+    }
+    return last || {ok:false};
   };
 
   // Simple data obfuscation for localStorage
@@ -678,6 +727,8 @@ function App() {
   const [authUser, setAuthUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [dataUid, setDataUid] = useState(null); // صاحب البيانات المعروضة الآن
+  const [playPrices, setPlayPrices] = useState(null); // أسعار Google Play بعملة المستخدم
+  const [playFailed, setPlayFailed] = useState(false);
   const [showMoyasar, setShowMoyasar] = useState(false);
   const [moyasarPlan, setMoyasarPlan] = useState("monthly");
   const [publicPage, setPublicPage] = useState(null);
@@ -709,6 +760,9 @@ function App() {
 
   const isRTL = langInfo.dir === "rtl";
   const isSAR = langInfo.currencyCode === "SAR"; // الدفع عبر ميسر بالريال
+  const planPrice = (k) => IN_PLAY ? (playPrices && playPrices[k] ? playPrices[k].text : playFailed ? "—" : "...")
+    : isSAR ? (k==="monthly"?"6.52 ":"56.52 ")+(isRTL?"ر.س":"SAR") : (k==="monthly"?"$2":"$17");
+  const subscribeLabel = IN_PLAY && !(playPrices && playPrices.monthly) ? (isRTL?"اشترك الآن":"Subscribe Now") : (isRTL?`اشترك الآن — ${planPrice("monthly")} / شهر`:`Subscribe Now — ${planPrice("monthly")} / month`);
   const currency = langInfo.currency;
 
   const changeLang = (code) => {
@@ -1073,6 +1127,25 @@ function App() {
     });
     return ()=>{ if(stopSub) stopSub(); unsub(); };
   },[]);
+
+  // أسعار الباقات من Google Play
+  useEffect(()=>{
+    if(!IN_PLAY || (playPrices && !playFailed)) return;
+    playService().then(s=>s.getDetails(Object.values(PLAY_SKU))).then(items=>{
+      const out = {};
+      items.forEach(i=>{ const k = Object.keys(PLAY_SKU).find(k=>PLAY_SKU[k]===i.itemId);
+        if(k) out[k] = {value:Number(i.price.value), text:new Intl.NumberFormat(isRTL?"ar-SA-u-nu-latn":"en",{style:"currency",currency:i.price.currency}).format(i.price.value), full:v=>new Intl.NumberFormat(isRTL?"ar-SA-u-nu-latn":"en",{style:"currency",currency:i.price.currency}).format(v)}; });
+      setPlayPrices(out); setPlayFailed(!out.monthly && !out.yearly);
+    }).catch(()=>setPlayFailed(true));
+  },[showPremium]);
+
+  // مزامنة اشتراك Google: مرة لكل فتح داخل التطبيق، وعلى الموقع إذا انتهت المدة المسجّلة (قد يكون تجدّد)
+  const playSynced = useRef("");
+  useEffect(()=>{
+    if(!authUser) return;
+    if(IN_PLAY && playSynced.current!==authUser.uid){ playSynced.current = authUser.uid; syncPlay(authUser).catch(()=>{}); }
+    else if(!IN_PLAY && subInfo && subInfo.provider==="google" && subInfo.isPremium && !subActive(subInfo) && playSynced.current!==authUser.uid){ playSynced.current = authUser.uid; verifyPlay(authUser,{}).catch(()=>{}); }
+  },[authUser, subInfo]);
 
   // معالجة العودة من Whop: التفعيل يتم من الخادم عبر إشعار Whop،
   // ونرسل رقم العملية أيضاً إن وصلنا في الرابط لتسريع التفعيل
@@ -1727,7 +1800,7 @@ function App() {
             ))
           )
           , React.createElement('div', {style:{background:"linear-gradient(135deg,#f59e0b,#d97706)",borderRadius:12,padding:11,textAlign:"center"}}
-            , React.createElement('div', {style:{fontSize:14,fontWeight:900,color:"#1a0a00"}}, isRTL?`اشترك الآن — ${isSAR?"6.52 ر.س":"2$"} فقط / شهر ✨`:`Subscribe Now — ${isSAR?"6.52 SAR":"$2"} / month only ✨`)
+            , React.createElement('div', {style:{fontSize:14,fontWeight:900,color:"#1a0a00"}}, subscribeLabel, " ✨")
           )
         );
       })()
@@ -3461,7 +3534,7 @@ function App() {
         },
         {
           title: isRTL?"٣. الاشتراك المميز":"3. Premium Subscription",
-          body: isRTL?"الاشتراك المميز: 6.52 ريال شهرياً أو 56.52 ريال سنوياً داخل السعودية عبر ميسر ولا يتجدد تلقائياً، و2 دولار شهرياً أو 17 دولاراً سنوياً دولياً عبر Whop ويتجدد تلقائياً حتى تلغيه. يمكن إلغاء الاشتراك في أي وقت. لا تُقدَّم استردادات للفترات المنتهية.":"Premium costs SAR 6.52 per month or SAR 56.52 per year in Saudi Arabia via Moyasar (no automatic renewal), and $2 per month or $17 per year internationally via Whop (renews automatically until cancelled). Cancel anytime. No refunds for completed billing periods."
+          body: IN_PLAY?(isRTL?"يُدفع الاشتراك المميز عبر Google Play بالسعر المعروض قبل التأكيد، ويتجدد تلقائياً (شهرياً أو سنوياً) حتى تلغيه من اشتراكات Google Play. يستمر وصولك حتى نهاية المدة المدفوعة.":"Premium is paid through Google Play at the price shown before you confirm. It renews automatically (monthly or yearly) until you cancel it in Google Play subscriptions. Access continues until the end of the paid period."):isRTL?"الاشتراك المميز: 6.52 ريال شهرياً أو 56.52 ريال سنوياً داخل السعودية عبر ميسر ولا يتجدد تلقائياً، و2 دولار شهرياً أو 17 دولاراً سنوياً دولياً عبر Whop ويتجدد تلقائياً حتى تلغيه. يمكن إلغاء الاشتراك في أي وقت. لا تُقدَّم استردادات للفترات المنتهية.":"Premium costs SAR 6.52 per month or SAR 56.52 per year in Saudi Arabia via Moyasar (no automatic renewal), and $2 per month or $17 per year internationally via Whop (renews automatically until cancelled). Cancel anytime. No refunds for completed billing periods."
         },
         {
           title: isRTL?"٤. البيانات والخصوصية":"4. Data & Privacy",
@@ -3510,6 +3583,10 @@ function App() {
           body: isRTL?"لا تُقدَّم استردادات في حالة انتهاك شروط الاستخدام أو إساءة استخدام الخدمة.":"No refunds are provided in cases of Terms of Service violations or service abuse."
         },
         {
+          title: isRTL?"مشتريات Google Play":"Google Play purchases",
+          body: isRTL?"إذا اشتركت من تطبيق Google Play فاطلب الاسترداد من Google Play وفق سياسته، أو راسلنا لنساعدك.":"If you subscribed in the Google Play app, request the refund from Google Play under its policy, or email us for help."
+        },
+        {
           title: isRTL?"٥. معالجة الاسترداد":"5. Refund Processing",
           body: isRTL?"تتم معالجة الاستردادات المعتمدة خلال 5-10 أيام عمل عبر نفس وسيلة الدفع الأصلية.":"Approved refunds are processed within 5-10 business days via the original payment method."
         },
@@ -3528,15 +3605,15 @@ function App() {
       , [
         {
           title: isRTL?"١. البيانات التي نجمعها":"1. Data We Collect",
-          body: isRTL?"• الاسم والبريد الإلكتروني\n• بيانات المعاملات المالية التي تدخلها\n• تفضيلات اللغة والمظهر\n• حالة الاشتراك (عبر ميسر أو Whop)\n• إحصاءات الاستخدام (Google Analytics)\n• الموقع الجغرافي (اختياري، عند الطلب فقط)":"• Name and email\n• Financial transaction data you enter\n• Language and appearance preferences\n• Subscription status (via Moyasar or Whop)\n• Usage analytics (Google Analytics)\n• Location (optional, only when requested)"
+          body: isRTL?"• الاسم والبريد الإلكتروني\n• بيانات المعاملات المالية التي تدخلها\n• تفضيلات اللغة والمظهر\n• حالة الاشتراك (عبر ميسر أو Whop أو Google Play)\n• إحصاءات الاستخدام (Google Analytics)\n• الموقع الجغرافي (اختياري، عند الطلب فقط)":"• Name and email\n• Financial transaction data you enter\n• Language and appearance preferences\n• Subscription status (via Moyasar, Whop or Google Play)\n• Usage analytics (Google Analytics)\n• Location (optional, only when requested)"
         },
         {
           title: isRTL?"٢. كيف نستخدم البيانات":"2. How We Use Data",
-          body: isRTL?"تُحفظ بياناتك المالية على جهازك وتُزامَن إلى حسابك في قاعدة بيانات Google Firestore لتظهر على أجهزتك. ولا يستطيع مستخدم آخر قراءتها. تُدخل بيانات البطاقة لدى ميسر أو Whop مباشرة، ولا تمر بخوادمنا.":"Your financial data is saved on your device and synced to your account in a Google Firestore database so it appears on your devices. Other users cannot read it. Card details are entered directly with Moyasar or Whop and do not pass through our servers."
+          body: isRTL?"تُحفظ بياناتك المالية على جهازك وتُزامَن إلى حسابك في قاعدة بيانات Google Firestore لتظهر على أجهزتك. ولا يستطيع مستخدم آخر قراءتها. تُدخل بيانات البطاقة لدى ميسر أو Whop أو Google Play مباشرة، ولا تمر بخوادمنا.":"Your financial data is saved on your device and synced to your account in a Google Firestore database so it appears on your devices. Other users cannot read it. Card details are entered directly with Moyasar, Whop or Google Play and do not pass through our servers."
         },
         {
           title: isRTL?"٣. مشاركة البيانات":"3. Data Sharing",
-          body: isRTL?"لا نبيع بياناتك. الجهات التي تعالج بيانات محدودة لتشغيل الخدمة:\n• Google (الدخول والتخزين والإحصاءات)\n• ميسر وWhop لمعالجة الدفع، وNetlify لتفعيل الاشتراك\n• OpenStreetMap عند استخدام الموقع\n• متوسط أسعار المجتمع: قد يُضاف اسم المصروف وسعره دون ربطه بحسابك\n• عند الإلزام القانوني":"We never sell your data. Providers that process limited data to run the service:\n• Google (sign-in, storage, analytics)\n• Moyasar and Whop for payments, Netlify for subscription activation\n• OpenStreetMap when you use location\n• Community price average: an expense name and price may be added without being linked to your account\n• When legally required"
+          body: isRTL?"لا نبيع بياناتك. الجهات التي تعالج بيانات محدودة لتشغيل الخدمة:\n• Google (الدخول والتخزين والإحصاءات)\n• ميسر وWhop وGoogle Play لمعالجة الدفع، وNetlify لتفعيل الاشتراك\n• OpenStreetMap عند استخدام الموقع\n• متوسط أسعار المجتمع: قد يُضاف اسم المصروف وسعره دون ربطه بحسابك\n• عند الإلزام القانوني":"We never sell your data. Providers that process limited data to run the service:\n• Google (sign-in, storage, analytics)\n• Moyasar, Whop and Google Play for payments, Netlify for subscription activation\n• OpenStreetMap when you use location\n• Community price average: an expense name and price may be added without being linked to your account\n• When legally required"
         },
         {
           title: isRTL?"٤. أمان البيانات":"4. Data Security",
@@ -3839,7 +3916,8 @@ function App() {
           ? React.createElement(React.Fragment,null,
               row(isRTL?"الخطة":"Plan", planName),
               subInfo && subInfo.activatedAt ? row(isRTL?"تاريخ التفعيل":"Activated", fmt(subInfo.activatedAt)) : null,
-              subExpiryMs(subInfo) ? row(isRTL?"ينتهي في":"Expires", fmt(subExpiryMs(subInfo))) : null)
+              subExpiryMs(subInfo) ? row(subInfo.provider==="google" && subInfo.autoRenew ? (isRTL?"يتجدد في":"Renews") : (isRTL?"ينتهي في":"Expires"), fmt(subExpiryMs(subInfo))) : null,
+              subInfo && subInfo.provider==="google" ? React.createElement('a',{href:PLAY_MANAGE,target:"_blank",rel:"noopener",style:{display:"block",textAlign:"center",padding:"12px 0",color:"#1d4ed8",fontSize:14,fontWeight:700}}, isRTL?"إدارة الاشتراك في Google Play":"Manage in Google Play") : null)
           : React.createElement('div',{style:{padding:"12px 0"}},
               React.createElement('div',{style:{fontSize:14,color:"#4b5563",marginBottom:10}}, isRTL?"أنت على الخطة المجانية":"You are on the free plan"),
               React.createElement('button',{onClick:()=>setShowPremium(true),style:{width:"100%",background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#fff",border:"none",borderRadius:12,padding:12,cursor:"pointer",fontFamily:"inherit",fontWeight:700}}, isRTL?"⭐ الترقية للمميز":"⭐ Upgrade"))
@@ -4031,7 +4109,7 @@ function App() {
           ))
         )
 
-        , React.createElement('div', {style:{background:"rgba(255,255,255,0.15)",borderRadius:18,padding:"16px 24px",marginBottom:24,width:"100%",maxWidth:400,textAlign:"center"}}
+        , !IN_PLAY && React.createElement('div', {style:{background:"rgba(255,255,255,0.15)",borderRadius:18,padding:"16px 24px",marginBottom:24,width:"100%",maxWidth:400,textAlign:"center"}}
           , React.createElement('div', {style:{fontSize:14,color:"#1e40af",marginBottom:4}}, landingLang==="en"?"Premium Subscription":"الاشتراك المميز")
           , landingLang==="en"
             ? React.createElement('div', null
@@ -4496,8 +4574,8 @@ function App() {
 
       /* Premium Sheet */
       , showPremium&&(()=>{
-        const pricing = PRICING[langInfo.currencyCode] || PRICING.DEFAULT;
-        const saving = Math.round((pricing.monthly*12 - pricing.yearly) / (pricing.monthly*12) * 100);
+        const pm = IN_PLAY ? playPrices && playPrices.monthly : null, py = IN_PLAY ? playPrices && playPrices.yearly : null;
+        const saving = IN_PLAY ? (pm && py ? Math.round((1 - py.value/(pm.value*12))*100) : 0) : isSAR ? 28 : 29;
         return (
         React.createElement('div', { className: "overlay", onClick: e=>e.target===e.currentTarget&&setShowPremium(false),}
           , React.createElement('div', { 
@@ -4516,7 +4594,7 @@ function App() {
                  , isRTL?"أقل من سعر كوب قهوة في الشهر!":"Less than a cup of coffee a month!"
               )
               , React.createElement('div', { style: {fontSize:13,color:"#4b5563",marginTop:3},}
-                , isSAR?(isRTL?"المبلغ المعروض هو ما يُخصم فعلياً":"The price shown is what you are charged"):(isRTL?"2$ شهرياً 🌍":"$2 per month 🌍")
+                , IN_PLAY?(isRTL?"الدفع عبر حسابك في Google Play":"Paid through your Google Play account"):isSAR?(isRTL?"المبلغ المعروض هو ما يُخصم فعلياً":"The price shown is what you are charged"):(isRTL?"2$ شهرياً 🌍":"$2 per month 🌍")
               )
             )
 
@@ -4544,7 +4622,7 @@ function App() {
                 /* Monthly */
                 , React.createElement('div', { style: {background:"#f3f0ff",border:"1px solid #d4c9ff",borderRadius:16,padding:"14px 12px",textAlign:"center"},}
                   , React.createElement('div', { style: {fontSize:13,color:"#4b5563",marginBottom:6},}, isRTL?"شهري":"Monthly")
-                  , React.createElement('div', { style: {fontSize:26,fontWeight:900,color:"#1a1a2e"},}, isSAR?(isRTL?"6.52 ر.س":"6.52 SAR"):"$2")
+                  , React.createElement('div', { style: {fontSize:IN_PLAY?21:26,fontWeight:900,color:"#1a1a2e"},}, planPrice("monthly"))
                   , React.createElement('div', { style: {fontSize:12,color:"#4b5563",marginTop:2},}, "/ " , t.month)
                   , React.createElement('button', { onClick: ()=>startCheckout("monthly"), style: {marginTop:10,width:"100%",background:"#e8e3ff",border:"1px solid rgba(255,255,255,0.15)",color:"#1E40AF",padding:"8px 0",borderRadius:10,cursor:"pointer",fontFamily:"inherit",fontSize:13},}
                     , t.upgrade
@@ -4553,12 +4631,12 @@ function App() {
 
                 /* Yearly */
                 , React.createElement('div', { style: {background:"linear-gradient(135deg,rgba(245,158,11,0.15),rgba(251,191,36,0.1))",border:"1px solid rgba(245,158,11,0.4)",borderRadius:16,padding:"14px 12px",textAlign:"center",position:"relative"},}
-                  , React.createElement('div', { style: {position:"absolute",top:-10,left:"50%",transform:"translateX(-50%)",background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#1a0a00",fontSize:12,fontWeight:800,padding:"3px 10px",borderRadius:20,whiteSpace:"nowrap"},}
-                    , isRTL?`وفّر ${isSAR?28:29}%`:`Save ${isSAR?28:29}%`, " 🔥"
+                  , saving>0 && React.createElement('div', { style: {position:"absolute",top:-10,left:"50%",transform:"translateX(-50%)",background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#1a0a00",fontSize:12,fontWeight:800,padding:"3px 10px",borderRadius:20,whiteSpace:"nowrap"},}
+                    , isRTL?`وفّر ${saving}%`:`Save ${saving}%`, " 🔥"
                   )
                   , React.createElement('div', { style: {fontSize:13,color:"#92400e",marginBottom:6},}, isRTL?"سنوي":"Yearly")
-                  , React.createElement('div', { style: {fontSize:26,fontWeight:900,color:"#92400e"},}, isSAR?(isRTL?"56.52 ر.س":"56.52 SAR"):"$17")
-                  , React.createElement('div', { style: {fontSize:12,color:"#4b5563",marginTop:2,textDecoration:"line-through"},}, isSAR?"78.24 ":"$24 ", isRTL?"بدون خصم":"full price")
+                  , React.createElement('div', { style: {fontSize:IN_PLAY?21:26,fontWeight:900,color:"#92400e"},}, planPrice("yearly"))
+                  , React.createElement('div', { style: {fontSize:12,color:"#4b5563",marginTop:2,textDecoration:IN_PLAY&&!pm?"none":"line-through"},}, IN_PLAY?(pm?pm.full(pm.value*12):"/ "+(isRTL?"سنة":"year")):(isSAR?"78.24 ":"$24 ")+(isRTL?"بدون خصم":"full price"))
                   , React.createElement('button', { onClick: ()=>startCheckout("yearly"), style: {marginTop:10,width:"100%",background:"linear-gradient(135deg,#f59e0b,#d97706)",border:"none",color:"#1a0a00",padding:"8px 0",borderRadius:10,cursor:"pointer",fontFamily:"inherit",fontSize:13,fontWeight:700},}, "✨ "
                      , t.upgrade
                   )
@@ -4567,8 +4645,15 @@ function App() {
               )
             )
 
+            , IN_PLAY && React.createElement('div', {style:{fontSize:14,color:"#4b5563",lineHeight:1.8,textAlign:"center",marginBottom:12}}
+              , playFailed
+                ? (isRTL?"⚠️ تعذّر الاتصال بمتجر Google Play. حدّث تطبيق Chrome والمتجر ثم افتح غلة مرة أخرى.":"⚠️ Could not reach Google Play. Update Chrome and the Play Store, then reopen Ghallah.")
+                : (isRTL?"يتجدد الاشتراك تلقائيًا بالسعر نفسه حتى تلغيه. يمكنك الإلغاء في أي وقت من ":"Renews automatically at this price until you cancel. Cancel anytime in ")
+              , !playFailed && React.createElement('a', {href:PLAY_MANAGE,target:"_blank",rel:"noopener",style:{color:"#1d4ed8",fontWeight:700}}, isRTL?"اشتراكات Google Play":"Google Play subscriptions")
+            )
+
             /* Currency Converter */
-            , !isSAR && React.createElement('div', {style:{background:"#f8faff",borderRadius:14,padding:"12px",marginBottom:12,border:"1px solid #DBEAFE"}}
+            , !isSAR && !IN_PLAY && React.createElement('div', {style:{background:"#f8faff",borderRadius:14,padding:"12px",marginBottom:12,border:"1px solid #DBEAFE"}}
               , React.createElement('div', {style:{fontSize:16,color:"#1e3a5f",marginBottom:10,fontWeight:800,textAlign:"center"}}, isRTL?"💱 كم يساوي الاشتراك الشهري بعملتك؟":"💱 Monthly price in your currency")
               , React.createElement('div', {style:{display:"flex",gap:8,alignItems:"center"}}
                 , React.createElement('div', {style:{flex:1,background:"white",borderRadius:10,padding:"8px 12px",border:"1px solid #DBEAFE",textAlign:"center"}}
@@ -4603,7 +4688,8 @@ function App() {
               , React.createElement('button', {
                   onClick:()=>{
                     if(!authUser){ notify(isRTL?"سجل دخولك أولاً":"Please sign in first"); return; }
-                    db.collection("users").doc(authUser.uid).collection("data").doc("subscription").get()
+                    (IN_PLAY && !isPremium ? syncPlay(authUser, true).catch(()=>{}) : Promise.resolve())
+                      .then(()=>db.collection("users").doc(authUser.uid).collection("data").doc("subscription").get())
                       .then(doc=>{
                         if(doc.exists && subActive(doc.data())){
                           setIsPremium(true);
@@ -4703,7 +4789,7 @@ function App() {
         , React.createElement('button', {
           onClick:()=>{ setShowLimitAlert(false); setShowPremium(true); },
           style:{width:"100%",background:"linear-gradient(135deg,#f59e0b,#d97706)",border:"none",color:"#1a0a00",padding:14,borderRadius:14,cursor:"pointer",fontSize:15,fontWeight:900,fontFamily:"inherit",marginBottom:10}
-        }, "✨ ", isRTL?`اشترك الآن — ${isSAR?"6.52 ر.س":"2$"} فقط`:`Subscribe Now — ${isSAR?"6.52 SAR":"$2"} only`)
+        }, "✨ ", subscribeLabel)
         , React.createElement('button', {onClick:()=>setShowLimitAlert(false), style:{background:"none",border:"none",color:"#4b5563",fontSize:14,cursor:"pointer",fontFamily:"inherit"}},
           isRTL?"ليس الآن":"Not now"
         )
