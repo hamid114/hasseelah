@@ -382,6 +382,7 @@ const MoyasarForm = React.memo(function MoyasarForm({plan, uid}) {
     React.createElement("div",{ref:box}));
 });
 
+const AUTH_INPUT = {width:"100%",boxSizing:"border-box",background:"#f8fafc",border:"1px solid #cbd5e1",borderRadius:12,padding:"12px 14px",fontSize:16,color:"#1e3a5f",fontFamily:"inherit"};
 function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -453,16 +454,16 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
     )
 
     // Card
-    , React.createElement('div', {style:{background:"#ffffff",borderRadius:24,padding:"28px 24px",width:"100%",maxWidth:380,boxShadow:"0 8px 32px rgba(0,0,0,0.08)"}})
+    , React.createElement('div', {style:{background:"#ffffff",borderRadius:24,padding:"28px 24px",width:"100%",maxWidth:380,boxSizing:"border-box",boxShadow:"0 8px 32px rgba(0,0,0,0.08)"}}
 
     // Tabs
-    , React.createElement('div', {style:{display:"flex",gap:4,background:"#f3f4f6",borderRadius:12,padding:4,marginBottom:24}}
+    , React.createElement('div', {style:{display:"flex",gap:6,background:"#DBEAFE",borderRadius:14,padding:5,marginBottom:24}}
       , ["login","register"].map(s=>React.createElement('button', {key:s,
           onClick:()=>{setAuthScreen(s);setError("");setSuccess("");},
-          style:{flex:1,padding:"8px",borderRadius:9,border:"none",cursor:"pointer",fontFamily:"inherit",fontSize:13,fontWeight:600,
-            background:authScreen===s?"#ffffff":"transparent",
-            color:authScreen===s?"#1D4ED8":"#6b7280",
-            boxShadow:authScreen===s?"0 1px 4px rgba(0,0,0,0.1)":"none",transition:"all 0.2s"}}
+          style:{flex:1,padding:"12px 8px",borderRadius:10,border:"none",cursor:"pointer",fontFamily:"inherit",fontSize:16,fontWeight:800,
+            background:authScreen===s?"#1D4ED8":"#ffffff",
+            color:authScreen===s?"#ffffff":"#1D4ED8",
+            boxShadow:"0 1px 4px rgba(0,0,0,0.12)",transition:"all 0.2s"}}
         , s==="login"?(isAr?"تسجيل الدخول":"Login"):(isAr?"إنشاء حساب":"Register")
       ))
     )
@@ -470,19 +471,19 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
     // Name field (register only)
     , authScreen==="register" && React.createElement('div', {style:{marginBottom:14}}
       , React.createElement('div', {style:{fontSize:12,color:"#6b7280",marginBottom:6}}, isAr?"الاسم":"Full Name")
-      , React.createElement('input', {className:"inp",placeholder:isAr?"اسمك الكامل":"Your full name",value:name,onChange:e=>setName(e.target.value),autoComplete:"name"})
+      , React.createElement('input', {style:AUTH_INPUT,placeholder:isAr?"اسمك الكامل":"Your full name",value:name,onChange:e=>setName(e.target.value),autoComplete:"name"})
     )
 
     // Email
     , React.createElement('div', {style:{marginBottom:14}}
       , React.createElement('div', {style:{fontSize:12,color:"#6b7280",marginBottom:6}}, isAr?"البريد الإلكتروني":"Email")
-      , React.createElement('input', {className:"inp",type:"email",placeholder:"example@email.com",value:email,onChange:e=>setEmail(e.target.value),autoComplete:"email",dir:"ltr"})
+      , React.createElement('input', {style:AUTH_INPUT,type:"email",placeholder:"example@email.com",value:email,onChange:e=>setEmail(e.target.value),autoComplete:"email",dir:"ltr"})
     )
 
     // Password
     , authScreen!=="forgot" && React.createElement('div', {style:{marginBottom:8}}
       , React.createElement('div', {style:{fontSize:12,color:"#6b7280",marginBottom:6}}, isAr?"كلمة المرور":"Password")
-      , React.createElement('input', {className:"inp",type:"password",placeholder:isAr?"6 أحرف على الأقل":"At least 6 characters",value:password,onChange:e=>setPassword(e.target.value),autoComplete:authScreen==="login"?"current-password":"new-password",dir:"ltr"})
+      , React.createElement('input', {style:AUTH_INPUT,type:"password",placeholder:isAr?"6 أحرف على الأقل":"At least 6 characters",value:password,onChange:e=>setPassword(e.target.value),autoComplete:authScreen==="login"?"current-password":"new-password",dir:"ltr"})
     )
 
     // Forgot link
@@ -513,9 +514,18 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
         :(isAr?"إرسال رابط الاستعادة":"Send Reset Link")
     )
 
+    // دعوة واضحة لإنشاء حساب
+    , authScreen==="login" && React.createElement('div', {style:{borderTop:"1px solid #e5e7eb",marginTop:8,paddingTop:16,marginBottom:8,textAlign:"center"}}
+      , React.createElement('div', {style:{fontSize:14,color:"#4b5563",marginBottom:10}}, isAr?"جديد في غلة؟":"New to Ghallah?")
+      , React.createElement('button', {onClick:()=>{setAuthScreen("register");setError("");setSuccess("");},
+          style:{width:"100%",background:"#ECFDF5",border:"2px solid #047857",color:"#047857",padding:12,borderRadius:14,cursor:"pointer",fontSize:16,fontWeight:800,fontFamily:"inherit"}}
+        , isAr?"✨ أنشئ حسابك المجاني":"✨ Create your free account")
+    )
+
     // Back to login from forgot
     , authScreen==="forgot" && React.createElement('button', {onClick:()=>{setAuthScreen("login");setError("");setSuccess("");},style:{width:"100%",background:"none",border:"none",color:"#6b7280",fontSize:13,cursor:"pointer",fontFamily:"inherit"}}, isAr?"← العودة لتسجيل الدخول":"← Back to Login")
     , React.createElement('button', {onClick:()=>setAuthScreen("landing"),style:{width:"100%",background:"none",border:"none",color:"#9ca3af",fontSize:12,cursor:"pointer",fontFamily:"inherit",marginTop:8}}, isAr?"← العودة للصفحة الرئيسية":"← Back to Home")
+    )
   );
 }
 
