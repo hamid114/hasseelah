@@ -8,7 +8,9 @@
   <meta name="theme-color" content="#ffffff"/>
   <title>غلة - Ghallah</title>
   <meta name="google-site-verification" content="HkfMAdlYcXfjN4_AyS-IvhWNzQitw4-1iGCFvavMvBA" />
-  <link rel="manifest" href="manifest.json"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <link rel="icon" type="image/png" sizes="64x64" href="/icon-64.png"/>
+  <link rel="apple-touch-icon" href="/icon-192.png"/>
   <style>*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow-x:hidden;background:#f7f8fc;transition:background 0.3s}#root{height:100%}</style>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-NWKND548RG"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-NWKND548RG');</script>
@@ -171,9 +173,9 @@ const PRICING = {
   DEFAULT: { monthly:2,  yearly:20,    symbol:"$"   },
 };
 const T = {
-  ar:{ appName:"غلة", tagline:"تتبع إنفاقك بذكاء", charts:"الرسوم البيانية", revenue:"الإيرادات", transfersLog:"سجل الحوالات", referral:"شارك واربح 🎁", addExpense:"إضافة معاملة", today:"اليوم", week:"الأسبوع", month:"الشهر", year:"السنة", totalSpent:"المصروف", income:"الدخل", balance:"الرصيد", expenses:"المعاملات", camera:"كاميرا", voice:"صوت", manual:"يدوي", itemName:"اسم السلعة / الوصف", price:"المبلغ", location:"موقع الشراء", category:"الفئة", save:"حفظ", cancel:"إلغاء", summary:"ملخص", accountsSummary:"الحسابات ملخص", allTransactions:"المعاملات - جميع", transfer:"حوالة نقدية", allReport:"تقرير-جميع الحسابات", changeTo:"التغيير إلى", noteBook:"دفتر ملاحظات", shoppingList:"قائمة التسوق", shoppingTrip:"جولة التسوق", calendar:"تقويم", cashCalc:"حاسبة نقدية", backup:"النسخ الاحتياطي", settings:"إعدادات", deletedTrans:"المعاملات المحذوفة", help:"مساعدة", removeAds:"إزالة الإعلان", premium:"مميز", upgrade:"ترقية للمميز", language:"اللغة والدولة", budget:"الميزانية", setBudget:"تحديد الميزانية", remaining:"المتبقي", over:"تجاوز الميزانية", delete:"حذف", listening:"جارٍ الاستماع...", capturing:"جارٍ المسح...", previousPrice:"السابق", noExpenses:"لا توجد معاملات", premium_locked:"🔒 ميزة مميزة", addNote:"إضافة ملاحظة", transferFrom:"من حساب", transferTo:"إلى حساب", amount:"المبلغ", confirm:"تأكيد", cash:"نقدي", bank:"بنك", wallet:"محفظة", expense:"مصروف", incomeLabel:"دخل", greeting_morning:"صباح الخير", greeting_afternoon:"مساء النور", greeting_evening:"مساء الخير", cheaper:"أرخص", expensive:"أغلى", categories:["🍔 طعام","🚗 مواصلات","👕 ملابس","🎬 ترفيه","💊 صحة","📚 تعليم","🏠 سكن","💡 فواتير","📦 أخرى"], profile:"الملف الشخصي", savingsGoals:"أهداف الادخار", customCats:"تخصيص الفئات", terms:"شروط الاستخدام", refund:"سياسة الاسترداد", privacy:"سياسة الخصوصية", restore:"استعادة", selectLang:"اختر اللغة والعملة", accounts:"الحسابات", changeCurrency:"تغيير العملة" },
+  ar:{ appName:"غلة", tagline:"تتبع إنفاقك بذكاء", charts:"الرسوم البيانية", revenue:"الإيرادات", transfersLog:"سجل الحوالات", referral:"شارك غلة 📤", addExpense:"إضافة معاملة", today:"اليوم", week:"الأسبوع", month:"الشهر", year:"السنة", totalSpent:"المصروف", income:"الدخل", balance:"الرصيد", expenses:"المعاملات", camera:"كاميرا", voice:"صوت", manual:"يدوي", itemName:"اسم السلعة / الوصف", price:"المبلغ", location:"موقع الشراء", category:"الفئة", save:"حفظ", cancel:"إلغاء", summary:"ملخص", accountsSummary:"الحسابات ملخص", allTransactions:"المعاملات - جميع", transfer:"حوالة نقدية", allReport:"تقرير-جميع الحسابات", changeTo:"التغيير إلى", noteBook:"دفتر ملاحظات", shoppingList:"قائمة التسوق", shoppingTrip:"جولة التسوق", calendar:"تقويم", cashCalc:"حاسبة نقدية", backup:"النسخ الاحتياطي", settings:"إعدادات", deletedTrans:"المعاملات المحذوفة", help:"مساعدة", removeAds:"إزالة الإعلان", premium:"مميز", upgrade:"ترقية للمميز", language:"اللغة والدولة", budget:"الميزانية", setBudget:"تحديد الميزانية", remaining:"المتبقي", over:"تجاوز الميزانية", delete:"حذف", listening:"جارٍ الاستماع...", capturing:"جارٍ المسح...", previousPrice:"السابق", noExpenses:"لا توجد معاملات", premium_locked:"🔒 ميزة مميزة", addNote:"إضافة ملاحظة", transferFrom:"من حساب", transferTo:"إلى حساب", amount:"المبلغ", confirm:"تأكيد", cash:"نقدي", bank:"بنك", wallet:"محفظة", expense:"مصروف", incomeLabel:"دخل", greeting_morning:"صباح الخير", greeting_afternoon:"مساء النور", greeting_evening:"مساء الخير", cheaper:"أرخص", expensive:"أغلى", categories:["🍔 طعام","🚗 مواصلات","👕 ملابس","🎬 ترفيه","💊 صحة","📚 تعليم","🏠 سكن","💡 فواتير","📦 أخرى"], profile:"الملف الشخصي", savingsGoals:"أهداف الادخار", customCats:"تخصيص الفئات", terms:"شروط الاستخدام", refund:"سياسة الاسترداد", privacy:"سياسة الخصوصية", restore:"استعادة", selectLang:"اختر اللغة والعملة", accounts:"الحسابات", changeCurrency:"تغيير العملة" },
 
-  en:{ appName:"Ghallah", tagline:"Track your spending smartly", charts:"Charts", revenue:"Revenue", transfersLog:"Transfers Log", referral:"Share & Win 🎁", addExpense:"Add Transaction", today:"Today", week:"Week", month:"Month", year:"Year", totalSpent:"Expenses", income:"Income", balance:"Balance", expenses:"Transactions", camera:"Camera", voice:"Voice", manual:"Manual", itemName:"Item / Description", price:"Amount", location:"Location", category:"Category", save:"Save", cancel:"Cancel", summary:"Summary", accountsSummary:"Accounts Summary", allTransactions:"All Transactions", transfer:"Transfer", allReport:"Full Report", changeTo:"Change To", noteBook:"Notebook", shoppingList:"Shopping List", shoppingTrip:"Shopping Trip", calendar:"Calendar", cashCalc:"Calculator", backup:"Backup", settings:"Settings", deletedTrans:"Deleted Transactions", help:"Help", removeAds:"Remove Ads", premium:"Premium", upgrade:"Go Premium", language:"Language & Country", budget:"Budget", setBudget:"Set Budget", remaining:"Remaining", over:"Over Budget", delete:"Delete", listening:"Listening...", capturing:"Scanning...", previousPrice:"Previous", noExpenses:"No transactions yet", premium_locked:"🔒 Premium Feature", addNote:"Add Note", transferFrom:"From Account", transferTo:"To Account", amount:"Amount", confirm:"Confirm", cash:"Cash", bank:"Bank", wallet:"Wallet", expense:"Expense", incomeLabel:"Income", greeting_morning:"Good Morning", greeting_afternoon:"Good Afternoon", greeting_evening:"Good Evening", cheaper:"Cheaper", expensive:"Pricier", categories:["🍔 Food","🚗 Transport","👕 Clothing","🎬 Entertainment","💊 Health","📚 Education","🏠 Housing","💡 Bills","📦 Other"], profile:"My Profile", savingsGoals:"Savings Goals", customCats:"Custom Categories", terms:"Terms of Service", refund:"Refund Policy", privacy:"Privacy Policy", shoppingList:"Shopping List", shoppingTrip:"Shopping Trip", customCats:"Custom Categories", restore:"Restore", selectLang:"Select Language & Currency", accounts:"Accounts", changeCurrency:"Change Currency" },
+  en:{ appName:"Ghallah", tagline:"Track your spending smartly", charts:"Charts", revenue:"Revenue", transfersLog:"Transfers Log", referral:"Share Ghallah 📤", addExpense:"Add Transaction", today:"Today", week:"Week", month:"Month", year:"Year", totalSpent:"Expenses", income:"Income", balance:"Balance", expenses:"Transactions", camera:"Camera", voice:"Voice", manual:"Manual", itemName:"Item / Description", price:"Amount", location:"Location", category:"Category", save:"Save", cancel:"Cancel", summary:"Summary", accountsSummary:"Accounts Summary", allTransactions:"All Transactions", transfer:"Transfer", allReport:"Full Report", changeTo:"Change To", noteBook:"Notebook", shoppingList:"Shopping List", shoppingTrip:"Shopping Trip", calendar:"Calendar", cashCalc:"Calculator", backup:"Backup", settings:"Settings", deletedTrans:"Deleted Transactions", help:"Help", removeAds:"Remove Ads", premium:"Premium", upgrade:"Go Premium", language:"Language & Country", budget:"Budget", setBudget:"Set Budget", remaining:"Remaining", over:"Over Budget", delete:"Delete", listening:"Listening...", capturing:"Scanning...", previousPrice:"Previous", noExpenses:"No transactions yet", premium_locked:"🔒 Premium Feature", addNote:"Add Note", transferFrom:"From Account", transferTo:"To Account", amount:"Amount", confirm:"Confirm", cash:"Cash", bank:"Bank", wallet:"Wallet", expense:"Expense", incomeLabel:"Income", greeting_morning:"Good Morning", greeting_afternoon:"Good Afternoon", greeting_evening:"Good Evening", cheaper:"Cheaper", expensive:"Pricier", categories:["🍔 Food","🚗 Transport","👕 Clothing","🎬 Entertainment","💊 Health","📚 Education","🏠 Housing","💡 Bills","📦 Other"], profile:"My Profile", savingsGoals:"Savings Goals", customCats:"Custom Categories", terms:"Terms of Service", refund:"Refund Policy", privacy:"Privacy Policy", shoppingList:"Shopping List", shoppingTrip:"Shopping Trip", customCats:"Custom Categories", restore:"Restore", selectLang:"Select Language & Currency", accounts:"Accounts", changeCurrency:"Change Currency" },
 
   ur:{ appName:"Ghallah", tagline:"اپنے اخراجات کو ٹریک کریں", addExpense:"لین دین شامل کریں", today:"آج", week:"ہفتہ", month:"مہینہ", year:"سال", totalSpent:"اخراجات", income:"آمدنی", balance:"بیلنس", expenses:"لین دین", camera:"کیمرہ", voice:"آواز", manual:"دستی", itemName:"چیز / تفصیل", price:"رقم", location:"خریداری کی جگہ", category:"زمرہ", save:"محفوظ", cancel:"منسوخ", summary:"خلاصہ", accountsSummary:"اکاؤنٹس خلاصہ", allTransactions:"تمام لین دین", transfer:"منتقلی", allReport:"مکمل رپورٹ", changeTo:"تبدیل کریں", noteBook:"نوٹ بک", shoppingList:"خریداری کی فہرست", shoppingTrip:"خریداری کا دورہ", calendar:"تقویم", cashCalc:"کیلکولیٹر", backup:"بیک اپ", settings:"ترتیبات", deletedTrans:"حذف شدہ", help:"مدد", removeAds:"اشتہار ہٹائیں", premium:"پریمیم", upgrade:"پریمیم لیں", language:"زبان اور ملک", budget:"بجٹ", setBudget:"بجٹ مقرر کریں", remaining:"باقی", over:"بجٹ سے زیادہ", delete:"حذف", listening:"سن رہا ہے...", capturing:"اسکین ہو رہا ہے...", previousPrice:"پچھلی قیمت", noExpenses:"کوئی لین دین نہیں", premium_locked:"🔒 پریمیم فیچر", addNote:"نوٹ شامل کریں", transferFrom:"اکاؤنٹ سے", transferTo:"اکاؤنٹ میں", amount:"رقم", confirm:"تصدیق", cash:"نقد", bank:"بینک", wallet:"والٹ", expense:"خرچ", incomeLabel:"آمدنی", greeting_morning:"صبح بخیر", greeting_afternoon:"دوپہر بخیر", greeting_evening:"شام بخیر", cheaper:"سستا", expensive:"مہنگا", categories:["🍔 کھانا","🚗 ٹرانسپورٹ","👕 کپڑے","🎬 تفریح","💊 صحت","📚 تعلیم","🏠 رہائش","💡 بل","📦 دیگر"], restore:"بحال کریں", selectLang:"زبان اور کرنسی منتخب کریں", accounts:"اکاؤنٹس", changeCurrency:"کرنسی تبدیل کریں" },
 
@@ -207,7 +209,7 @@ const CAT_COLORS = ["#FF8C69","#4DB6AC","#5C8DD6","#66BB6A","#FFA040","#BA68C8",
 
 const MENU_ITEMS = [
   {key:"profile",icon:"👤",premium:false},
-  {key:"referral",icon:"🎁",premium:false},
+  {key:"referral",icon:"📤",premium:false},
   {key:"charts",icon:"📊",premium:false},
   {key:"revenue",icon:"💰",premium:false},
   {key:"transfersLog",icon:"↔️",premium:false},
@@ -422,6 +424,7 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
@@ -451,6 +454,7 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
   const handleRegister = async () => {
     if(!email || !password || !name) { setError(isAr?"يرجى إدخال جميع البيانات":"Please fill all fields"); return; }
     if(password.length < 6) { setError(isAr?"كلمة المرور يجب أن تكون 6 أحرف على الأقل":"Password must be at least 6 characters"); return; }
+    if(!agree) { setError(isAr?"يرجى تأكيد العمر والموافقة على الشروط":"Please confirm your age and accept the terms"); return; }
     setLoading(true); setError("");
     try {
       const cred = await auth.createUserWithEmailAndPassword(email, password);
@@ -521,6 +525,16 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
       , React.createElement('input', {style:AUTH_INPUT,type:"password",placeholder:isAr?"6 أحرف على الأقل":"At least 6 characters",value:password,onChange:e=>setPassword(e.target.value),autoComplete:authScreen==="login"?"current-password":"new-password",dir:"ltr"})
     )
 
+    // تأكيد العمر والموافقة (عند إنشاء الحساب فقط)
+    , authScreen==="register" && React.createElement('div', {style:{display:"flex",alignItems:"flex-start",gap:10,margin:"14px 0 16px"}}
+      , React.createElement('input', {id:"agree",type:"checkbox",checked:agree,onChange:e=>{setAgree(e.target.checked);setError("");},style:{width:22,height:22,flexShrink:0,marginTop:2,accentColor:"#1D4ED8",cursor:"pointer"}})
+      , React.createElement('div', {style:{fontSize:14,color:"#1e3a5f",lineHeight:1.8}}
+        , React.createElement('label', {htmlFor:"agree",style:{cursor:"pointer"}}, isAr?"عمري 13 عامًا أو أكثر، وأوافق على ":"I am 13 or older and I agree to the ")
+        , React.createElement('a', {href:"/terms.html",target:"_blank",rel:"noopener",style:{color:"#1d4ed8",fontWeight:700}}, isAr?"شروط الاستخدام":"Terms of Service")
+        , isAr?" و":" and "
+        , React.createElement('a', {href:"/privacy.html",target:"_blank",rel:"noopener",style:{color:"#1d4ed8",fontWeight:700}}, isAr?"سياسة الخصوصية":"Privacy Policy"))
+    )
+
     // Forgot link
     , authScreen==="login" && React.createElement('div', {style:{textAlign:"end",marginBottom:16}}
       , React.createElement('button', {onClick:()=>{setAuthScreen("forgot");setError("");setSuccess("");},style:{background:"none",border:"none",color:"#1d4ed8",fontSize:13,cursor:"pointer",fontFamily:"inherit"}}, isAr?"نسيت كلمة المرور؟":"Forgot password?")
@@ -562,6 +576,50 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
     , React.createElement('button', {onClick:()=>setAuthScreen("landing"),style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginTop:8}}, isAr?"← العودة للصفحة الرئيسية":"← Back to Home")
     )
   );
+}
+
+// رابط النسخة الكاملة المنشورة من الشروط أو الخصوصية
+const fullDoc = (page, isRTL) => React.createElement('a', {href:"/"+page+".html",target:"_blank",rel:"noopener",style:{display:"block",textAlign:"center",background:"#EFF6FF",border:"1px solid #93C5FD",color:"#1D4ED8",borderRadius:14,padding:14,margin:"6px 0 14px",fontSize:15,fontWeight:800,textDecoration:"none"}}, isRTL?"📄 اقرأ النسخة الكاملة":"📄 Read the full version");
+
+// ══ حذف الحساب ══ (خارج App حتى لا يفقد ما كُتب فيه عند تحديث الشاشة)
+function DeleteAccountSheet({isRTL, email, sub, onClose, onDelete}) {
+  const [pw, setPw] = useState("");
+  const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const L = (a,b) => isRTL?a:b;
+  const whop = sub && sub.provider==="whop";
+  const go = async () => {
+    if(busy || !sure || !pw) return;
+    setBusy(true); setErr("");
+    try { await onDelete(pw); }
+    catch(e) {
+      const c = e && e.code;
+      setErr(["auth/wrong-password","auth/invalid-credential","auth/invalid-login-credentials"].includes(c) ? L("كلمة المرور غير صحيحة","Wrong password")
+        : c==="auth/too-many-requests" ? L("محاولات كثيرة، حاول لاحقًا","Too many attempts, try later")
+        : L("لم يُحذف الحساب. تحقق من اتصالك وحاول مرة أخرى","Your account was not deleted. Check your connection and try again"));
+      setBusy(false);
+    }
+  };
+  const p = {fontSize:14,color:"#4b5563",lineHeight:1.8,marginBottom:10};
+  const ready = sure && pw && !busy;
+  return React.createElement('div', {className:"overlay", onClick:e=>{ if(e.target===e.currentTarget && !busy) onClose(); }},
+    React.createElement('div', {className:"sheet", dir:isRTL?"rtl":"ltr"},
+      React.createElement('div', {style:{fontSize:19,fontWeight:800,color:"#b91c1c",marginBottom:12}}, L("حذف الحساب نهائيًا","Delete account permanently")),
+      React.createElement('div', {style:p}, L("سيُحذف حسابك ومعاملاتك وملاحظاتك وأهدافك من السحابة ومن هذا الجهاز. لا يمكن استرجاعها بعد الحذف.","Your account, transactions, notes and goals will be deleted from the cloud and this device. This cannot be undone.")),
+      React.createElement('div', {style:p}, L("إن كنت مسجّلًا على أجهزة أخرى فسجّل الخروج منها أولًا. وإن سبق أن اشتركت فنحتفظ بسجل الدفع (الخطة والتاريخ ورقم العملية) كسجل مالي.","If you are signed in on other devices, sign out there first. If you ever subscribed, we keep the payment record (plan, date and payment ID) as a financial record.")),
+      sub && React.createElement('div', {style:{background:"#fff7ed",border:"1px solid #fdba74",borderRadius:12,padding:"12px 14px",marginBottom:12,fontSize:14,fontWeight:700,color:"#9a3412",lineHeight:1.7}},
+        whop ? L("⚠️ حذف الحساب لا يوقف الخصم من Whop. ألغِ اشتراكك من حسابك في Whop أولًا.","⚠️ Deleting your account does not stop Whop charges. Cancel your subscription in your Whop account first.")
+             : L("⚠️ لديك اشتراك سارٍ، وستفقد المدة المتبقية منه.","⚠️ You have an active subscription and will lose the remaining time.")),
+      React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:6}}, L("كلمة المرور للحساب ","Password for "), React.createElement('b', {dir:"ltr"}, email)),
+      React.createElement('input', {type:"password",value:pw,onChange:e=>{setPw(e.target.value);setErr("");},autoComplete:"current-password",dir:"ltr",style:{...AUTH_INPUT,marginBottom:14}}),
+      React.createElement('label', {style:{display:"flex",alignItems:"flex-start",gap:10,fontSize:14,color:"#1e3a5f",lineHeight:1.7,marginBottom:14,cursor:"pointer"}},
+        React.createElement('input', {type:"checkbox",checked:sure,onChange:e=>setSure(e.target.checked),style:{width:22,height:22,flexShrink:0,accentColor:"#b91c1c"}}),
+        L("أفهم أن الحذف نهائي","I understand this is permanent")),
+      err && React.createElement('div', {role:"alert",style:{background:"#fff0f0",border:"1px solid #fca5a5",borderRadius:10,padding:"10px 14px",marginBottom:12,fontSize:14,color:"#b91c1c"}}, err),
+      React.createElement('button', {onClick:go,disabled:!ready,style:{width:"100%",background:ready?"#b91c1c":"#e5e7eb",color:ready?"#ffffff":"#4b5563",border:"none",borderRadius:14,padding:14,fontSize:16,fontWeight:800,fontFamily:"inherit",cursor:ready?"pointer":"not-allowed",marginBottom:10}}, busy?L("جارٍ الحذف...","Deleting..."):L("حذف حسابي","Delete my account")),
+      React.createElement('button', {onClick:onClose,disabled:busy,style:{width:"100%",background:"#f3f4f6",color:"#1e3a5f",border:"none",borderRadius:14,padding:14,fontSize:15,fontWeight:700,fontFamily:"inherit",cursor:"pointer"}}, L("إلغاء","Cancel"))
+    ));
 }
 
 function App() {
@@ -623,6 +681,9 @@ function App() {
   const [showMoyasar, setShowMoyasar] = useState(false);
   const [moyasarPlan, setMoyasarPlan] = useState("monthly");
   const [publicPage, setPublicPage] = useState(null);
+  const [showDelete, setShowDelete] = useState(false);
+  const [deletedDone, setDeletedDone] = useState(false);
+  const gone = useRef(null); // حساب قيد الحذف: لا يُحفظ ولا يُزامَن
   const [landingLang, setLandingLang] = useState("ar"); // ar | en
   const authIsAr = landingLang === "ar";
   const [communityAlert, setCommunityAlert] = useState(null);
@@ -840,7 +901,7 @@ function App() {
 
   const persistLocal = () => {
     const {uid, data} = live.current;
-    if(uid) _save(userKey(uid), {...data, base:sync.current.base});
+    if(uid && uid!==gone.current) _save(userKey(uid), {...data, base:sync.current.base});
   };
   const applyData = (d) => {
     setExpenses(d.expenses); setNotes(d.notes); setGoals(d.goals); setTransfers(d.transfers);
@@ -870,7 +931,7 @@ function App() {
   // يقرأ السحابة ويدمج ثم يكتب داخل عملية واحدة. يعيد true عند النجاح
   const syncNow = () => {
     const uid = live.current.uid, S = sync.current;
-    if(!uid || typeof db === "undefined") return Promise.resolve(false);
+    if(!uid || uid===gone.current || typeof db === "undefined") return Promise.resolve(false);
     if(S.running){ S.again = true; return S.running; }
     const run = (async () => {
       const before = JSON.parse(JSON.stringify(live.current.data));
@@ -955,6 +1016,19 @@ function App() {
     auth.signOut();
   };
 
+  const deleteAccount = async (password) => {
+    const u = auth.currentUser, uid = u.uid;
+    await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, password));
+    gone.current = uid;
+    try {
+      if(sync.current.running) await sync.current.running;
+      await db.collection("users").doc(uid).collection("data").doc("main").delete();
+      await u.delete();
+    } catch(e) { gone.current = null; sync.current.last = 0; syncRef.current(); throw e; } // فشل الحذف: تعود البيانات من نسخة الجهاز
+    [userKey(uid),"hs_shop_"+uid,"hs_data","hs_goals","hs_cats","hs_shop","hs_rid","ghallah_pending_payment","ghallah_pending_whop"].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+    setShowDelete(false); setAuthScreen("landing"); setDeletedDone(true);
+  };
+
   useEffect(()=>{ localStorage.setItem("hs_dark", darkMode?"1":"0"); },[darkMode]);
   useEffect(()=>darkMode?watchDarkText():undefined,[darkMode]);
 
@@ -981,7 +1055,7 @@ function App() {
       const restored = first; first = false;
       if(stopSub){ stopSub(); stopSub = null; }           // نوقف متابعة اشتراك الحساب السابق
       const uid = user ? user.uid : null;
-      if(live.current.uid !== uid){ setIsPremium(false); setSubInfo(null); setScreen("home"); setShowMoyasar(false); setShowPremium(false); }
+      if(live.current.uid !== uid){ setIsPremium(false); setSubInfo(null); setScreen("home"); setShowMoyasar(false); setShowPremium(false); setShowDelete(false); }
       switchData(uid, restored);
       setAuthUser(user);
       setAuthLoading(false);
@@ -1660,10 +1734,10 @@ function App() {
 
       /* ══ REFERRAL ══ */
       , React.createElement('button', { onClick: ()=>setScreen("referral"), style: {width:"100%",marginBottom:14,background:"#fffbeb",border:"1px solid #fde68a",borderRadius:18,padding:"14px 18px",cursor:"pointer",fontFamily:"inherit",display:"flex",alignItems:"center",gap:12,textAlign:isRTL?"right":"left"},}
-        , React.createElement('div', { style: {fontSize:30,flexShrink:0},}, "🎁")
+        , React.createElement('div', { style: {fontSize:30,flexShrink:0},}, "📤")
         , React.createElement('div', { style: {flex:1},}
-          , React.createElement('div', { style: {fontSize:14,fontWeight:800,color:"#92400e",marginBottom:2},}, isRTL?"شارك واربح جوائز قيّمة!":"Share & Win Amazing Prizes!")
-          , React.createElement('div', { style: {fontSize:13,color:"#92400e"},}, isRTL?"أدعُ أصدقاءك واحصل على شهر مجاني 🎁":"Invite friends and get a free month 🎁")
+          , React.createElement('div', { style: {fontSize:14,fontWeight:800,color:"#92400e",marginBottom:2},}, isRTL?"شارك غلة مع أصدقائك":"Share Ghallah with friends")
+          , React.createElement('div', { style: {fontSize:13,color:"#92400e"},}, isRTL?"ساعدهم على تتبع مصروفاتهم بسهولة":"Help them track their spending easily")
         )
         , React.createElement('span', { style: {color:"#92400e",fontSize:16},}, "›")
       )
@@ -3177,8 +3251,7 @@ function App() {
   const ReferralScreen=()=>{
     const [copied, setCopied] = useState(false);
 
-    const referralCode = "GHLL-" + (langInfo.currencyCode) + "-" + (localStorage.getItem("hs_rid") || (()=>{ const id=Math.random().toString(36).slice(2,7).toUpperCase(); localStorage.setItem("hs_rid",id); return id; })());
-    const shareLink = `https://ghallah.pro/join?ref=${referralCode}`;
+    const shareLink = "https://ghallah.pro";
 
     const copyCode = () => {
       _optionalChain([navigator, 'access', _5 => _5.clipboard, 'optionalAccess', _6 => _6.writeText, 'call', _7 => _7(shareLink), 'access', _8 => _8.catch, 'call', _9 => _9(()=>{})]);
@@ -3209,11 +3282,6 @@ function App() {
         svg:React.createElement('svg', { viewBox: "0 0 24 24"   , width: "32", height: "32", fill: "#1877f2",}, React.createElement('path', { d: "M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"                      ,}))
       },
       {
-        name:"Instagram", color:"#E1306C",
-        url:"#",
-        svg:React.createElement('svg', { viewBox: "0 0 24 24"   , width: "32", height: "32",}, React.createElement('defs', null, React.createElement('radialGradient', { id: "ig", r: "150%", cx: "30%", cy: "107%",}, React.createElement('stop', { stopColor: "#fdf497", offset: "0",}), React.createElement('stop', { stopColor: "#fdf497", offset: "0.05",}), React.createElement('stop', { stopColor: "#fd5949", offset: "0.45",}), React.createElement('stop', { stopColor: "#d6249f", offset: "0.6",}), React.createElement('stop', { stopColor: "#285AEB", offset: "0.9",}))), React.createElement('path', { fill: "url(#ig)", d: "M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"                                                                                ,}))
-      },
-      {
         name:isRTL?"نسخ الرابط":"Copy Link", color:"#1d4ed8", fn: copyCode,
         svg:React.createElement('svg', { viewBox: "0 0 24 24"   , width: "32", height: "32", fill: "none", stroke: "#3B82F6", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round",}, React.createElement('path', { d: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"           ,}), React.createElement('path', { d: "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"            ,}))
       },
@@ -3223,37 +3291,21 @@ function App() {
       React.createElement('div', null
         /* Header */
         , React.createElement('div', { style: {textAlign:"center",marginBottom:20},}
-          , React.createElement('div', { style: {fontSize:40,marginBottom:8},}, "🎁")
+          , React.createElement('div', { style: {fontSize:40,marginBottom:8},}, "📤")
           , React.createElement('div', { style: {fontSize:19,fontWeight:900,background:"linear-gradient(135deg,#f59e0b,#fbbf24,#f472b6)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",marginBottom:6},}
-            , isRTL?"شارك واربح!":"Share & Win!"
+            , isRTL?"شارك غلة":"Share Ghallah"
           )
           , React.createElement('div', { style: {fontSize:14,color:"#4b5563",lineHeight:1.6},}
-            , isRTL?"شارك التطبيق مع أصدقائك واحصل على فرصة في السحب على جوائز قيّمة":"Share the app with friends for a chance to win amazing prizes"
+            , isRTL?"أعجبك التطبيق؟ أرسل الرابط لأصدقائك وعائلتك":"Enjoying the app? Send the link to friends and family"
           )
         )
 
-        /* Steps */
-        , React.createElement('div', { style: {display:"flex",flexDirection:"column",gap:10,marginBottom:20},}
-          , [
-            {n:"1", ar:"شارك التطبيق مع صديق",       en:"Share with a friend",      icon:"📤"},
-            {n:"2", ar:"ينضم صديقك للتطبيق",           en:"Friend joins the app",     icon:"👤"},
-            {n:"3", ar:"تحصل على شهر مجاني في المميز", en:"Get one free month of Premium", icon:"🎁"},
-          ].map((s,i)=>(
-            React.createElement('div', { key: i, style: {display:"flex",alignItems:"center",gap:14,background:"#ffffff",border:"1px solid #e5e0ff",borderRadius:14,padding:"12px 16px"},}
-              , React.createElement('div', { style: {width:32,height:32,borderRadius:10,background:"linear-gradient(135deg,#2563EB,#1D4ED8)",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,fontSize:14,color:"#ffffff",flexShrink:0},}, s.n)
-              , React.createElement('span', { style: {fontSize:22},}, s.icon)
-              , React.createElement('span', { style: {fontSize:14,color:"#1E40AF",fontWeight:500},}, isRTL?s.ar:s.en)
-            )
-          ))
-        )
-
-        /* Referral Code Box */
+        /* Link Box */
         , React.createElement('div', { style: {background:"linear-gradient(135deg,rgba(245,158,11,0.12),rgba(251,191,36,0.08))",border:"1px solid rgba(245,158,11,0.3)",borderRadius:18,padding:"16px 18px",marginBottom:20},}
-          , React.createElement('div', { style: {fontSize:13,color:"#92400e",marginBottom:8,fontWeight:600},}, isRTL?"رمز الإحالة الخاص بك":"Your Referral Code")
+          , React.createElement('div', { style: {fontSize:13,color:"#92400e",marginBottom:8,fontWeight:600},}, isRTL?"رابط التطبيق":"App link")
           , React.createElement('div', { style: {display:"flex",gap:10,alignItems:"center"},}
             , React.createElement('div', { style: {flex:1,background:"#ffffff",borderRadius:10,padding:"10px 14px"},}
-              , React.createElement('div', { style: {fontSize:16,fontWeight:800,color:"#1e3a5f",letterSpacing:"1px"},}, referralCode)
-              , React.createElement('div', { style: {fontSize:12,color:"#1e3a5f",marginTop:2},}, shareLink)
+              , React.createElement('div', { style: {fontSize:16,fontWeight:800,color:"#1e3a5f",direction:"ltr"},}, "ghallah.pro")
             )
             , React.createElement('button', { onClick: copyCode, style: {background:copied?"rgba(74,222,128,0.2)":"rgba(245,158,11,0.2)",border:`1px solid ${copied?"rgba(74,222,128,0.4)":"rgba(245,158,11,0.4)"}`,color:copied?"#166534":"#92400e",borderRadius:12,padding:"10px 14px",cursor:"pointer",fontSize:14,fontFamily:"inherit",fontWeight:700,flexShrink:0,transition:"all 0.3s"},}
               , copied?"✅":"📋"
@@ -3396,7 +3448,8 @@ function App() {
   const TermsScreen=()=>(
     React.createElement('div', null
       , React.createElement('div', {style:{fontSize:16,fontWeight:800,color:"#1e3a5f",marginBottom:16}}, "📋 ", isRTL?"شروط الاستخدام":"Terms of Service")
-      , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:20}}, isRTL?"آخر تحديث: مارس 2026":"Last updated: March 2026")
+      , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:14}}, isRTL?"ملخص سهل القراءة":"Easy-to-read summary")
+      , fullDoc("terms", isRTL)
       , [
         {
           title: isRTL?"١. القبول والموافقة":"1. Acceptance",
@@ -3470,7 +3523,8 @@ function App() {
   const PrivacyScreen=()=>(
     React.createElement('div', null
       , React.createElement('div', {style:{fontSize:16,fontWeight:800,color:"#1e3a5f",marginBottom:16}}, "🔒 ", isRTL?"سياسة الخصوصية":"Privacy Policy")
-      , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:20}}, isRTL?"آخر تحديث: ديسمبر 2026":"Last updated: December 2026")
+      , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:14}}, isRTL?"ملخص سهل القراءة":"Easy-to-read summary")
+      , fullDoc("privacy", isRTL)
       , [
         {
           title: isRTL?"١. البيانات التي نجمعها":"1. Data We Collect",
@@ -3490,7 +3544,7 @@ function App() {
         },
         {
           title: isRTL?"٥. حقوقك":"5. Your Rights",
-          body: isRTL?"مسح بيانات المتصفح يحذف نسخة الجهاز فقط. لحذف حسابك وبياناتك السحابية راسلنا من بريدك المسجل: ghallah3m2026@gmail.com":"Clearing browser data removes only the copy on your device. To delete your account and cloud data, email us from your registered address: ghallah3m2026@gmail.com"
+          body: isRTL?"يمكنك حذف حسابك وبياناتك السحابية من: القائمة ← الملف الشخصي ← حذف الحساب، أو بمراسلتنا من بريدك المسجل: ghallah3m2026@gmail.com. مسح بيانات المتصفح يحذف نسخة الجهاز فقط.":"Delete your account and cloud data from Menu → My Profile → Delete account, or email us from your registered address: ghallah3m2026@gmail.com. Clearing browser data removes only the copy on your device."
         },
         {
           title: isRTL?"٦. ملفات الكوكيز":"6. Cookies",
@@ -3792,7 +3846,8 @@ function App() {
       ),
       React.createElement('button',{onClick:resetPw,style:btn}, "🔑 ", isRTL?"تغيير كلمة المرور":"Change password"),
       React.createElement('div',{style:{fontSize:13,color:"#4b5563",textAlign:"center",margin:"6px 0 14px"}}, isRTL?"عند التواصل مع الدعم أرسل رقم الحساب لنساعدك بسرعة":"Share your Account ID when contacting support"),
-      React.createElement('button',{onClick:()=>{ signOutSafely(); },style:{...btn,color:"#b91c1c",border:"1px solid rgba(239,68,68,0.25)",background:"rgba(239,68,68,0.06)"}}, "🚪 ", isRTL?"تسجيل الخروج":"Sign out")
+      React.createElement('button',{onClick:()=>{ signOutSafely(); },style:{...btn,color:"#b91c1c",border:"1px solid rgba(239,68,68,0.25)",background:"rgba(239,68,68,0.06)"}}, "🚪 ", isRTL?"تسجيل الخروج":"Sign out"),
+      React.createElement('button',{onClick:()=>setShowDelete(true),style:{width:"100%",background:"none",border:"none",color:"#b91c1c",fontSize:14,textDecoration:"underline",padding:12,cursor:"pointer",fontFamily:"inherit"}}, isRTL?"حذف الحساب":"Delete account")
     );
   };
 
@@ -3807,6 +3862,14 @@ function App() {
     { icon:"💰", title: isRTL?"الميزانية الشهرية":"Monthly Budget", desc: isRTL?"حدد ميزانيتك الشهرية من الإعدادات وسيتابع التطبيق تلقائياً كم أنفقت وكم تبقى لك":"Set your monthly budget in Settings — the app automatically tracks how much you've spent", color:"#b91c1c" },
     { icon:"✅", title: isRTL?"كل شيء جاهز!":"You're All Set!", desc: isRTL?"بياناتك تُحفظ تلقائياً حتى بدون إنترنت. ابدأ الآن بتسجيل أول معاملة!":"Your data saves automatically even offline. Start by recording your first transaction!", color:"#1d4ed8" },
   ];
+
+  if (deletedDone && !authUser) {
+    return React.createElement('div', {dir:isRTL?"rtl":"ltr",style:{minHeight:"100vh",background:"#f7f8fc",display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",gap:14,padding:24,textAlign:"center",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif"}}
+      , React.createElement('div', {style:{fontSize:20,fontWeight:800,color:"#1e3a5f"}}, isRTL?"تم حذف حسابك وبياناتك":"Your account and data are deleted")
+      , React.createElement('div', {style:{fontSize:15,color:"#4b5563"}}, isRTL?"شكرًا لتجربتك غلة.":"Thank you for trying Ghallah.")
+      , React.createElement('button', {onClick:()=>setDeletedDone(false),style:{background:"#1D4ED8",color:"#ffffff",border:"none",borderRadius:14,padding:"13px 28px",fontSize:15,fontWeight:700,fontFamily:"inherit",cursor:"pointer"}}, isRTL?"العودة للصفحة الرئيسية":"Back to home")
+    );
+  }
 
   // ── PUBLIC POLICY PAGES (no auth required) ──
   if (publicPage) {
@@ -4560,6 +4623,7 @@ function App() {
       })()
 
     /* MOYASAR PAYMENT MODAL */
+    , showDelete && authUser && React.createElement(DeleteAccountSheet, {isRTL, email:authUser.email, sub:isPremium?subInfo:null, onClose:()=>setShowDelete(false), onDelete:deleteAccount})
     , showMoyasar && React.createElement('div', {className:"overlay", onClick:e=>e.target===e.currentTarget&&setShowMoyasar(false)}
       , React.createElement('div', {className:"sheet", dir:"rtl"}
         , React.createElement('div', {style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20}}
