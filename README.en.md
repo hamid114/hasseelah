@@ -16,7 +16,7 @@ Runs in your browser on phone or computer. No download, no bank card.
 
 - 🧾 **The receipt and its warranty:** photograph it the day you buy, and you still have it if the paper is lost or the ink fades. Ghallah warns you in the app before the warranty ends.
 - 📍 **The store and where it is:** tap the location button to save the store's name, street and district, then find it by search, even years later.
-- 🪪 **Show the seller:** a card in large type with the item, store, date, time and amount, so the shop can look it up in its system.
+- 📇 **Show the seller:** a card in large type with the item, store, date, time and amount, so the shop can look it up in its system.
 
 Inside, there are more features and surprises you may not expect.
 
