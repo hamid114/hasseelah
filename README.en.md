@@ -71,3 +71,5 @@ To keep it with your other apps, choose "Add to Home screen" from your browser m
 Found a bug or have an idea? [Post it here](https://github.com/hamid114/hasseelah/issues). If you like Ghallah, a star ⭐ helps others find it.
 
 <sub>Screens are from the app itself, with sample data.</sub>
+
+**© 2027 Ghallah. All rights reserved.** The code and design may not be copied or reused without written permission.

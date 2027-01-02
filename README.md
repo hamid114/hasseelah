@@ -1,6 +1,6 @@
 <div align="center">
 
-**العربية** · [English](README.en.md)
+### 🇸🇦 العربية &nbsp;·&nbsp; [🌍 Read in English ↓](#english)
 
 <a href="https://ghallah.pro"><img src="readme-ar.png" alt="غلة: شاشة الرصيد والميزانية، وشاشة الفاتورة، وشاشة الرسوم البيانية" width="100%"></a>
 
@@ -74,4 +74,90 @@
 
 <sub>الصور من التطبيق نفسه ببيانات تجريبية.</sub>
 
+**© 2027 غلة. جميع الحقوق محفوظة.** لا يُسمح بنسخ الكود أو التصميم أو إعادة استخدامهما دون إذن كتابي.
+
 </div>
+
+---
+
+<div align="center">
+
+# English
+
+[العربية ↑](#readme)
+
+</div>
+
+<div align="center">
+
+<a href="https://ghallah.pro"><img src="readme-en.png" alt="Ghallah: balance and budget, a saved receipt, and spending charts" width="100%"></a>
+
+### [🌾 Try Ghallah free → ghallah.pro](https://ghallah.pro)
+
+Runs in your browser on phone or computer. No download, no bank card.
+
+</div>
+
+## The washing machine just died. Where's the receipt?
+
+It's still under warranty, but the receipt is lost, or the ink has faded to a blank slip of paper.
+
+**Ghallah keeps it for you.** Photograph the receipt the day you buy. Ghallah counts down the warranty and warns you in the app before it ends. When you need it, tap **Show the seller**: the item, store, date, time and amount appear in large type, so the shop can look it up in its system.
+
+<img src="readme-receipt-en.png" alt="A receipt photo with its warranty countdown, and the card you show the seller" width="100%">
+
+> 💡 Take the photo in the store, with the sign or checkout behind it. Small details help the seller recognise it.
+
+## And there's more
+
+| | |
+|---|---|
+| 🎙️ **Just say it** | Say "coffee 15" and Ghallah writes it down |
+| 🎯 **A budget you can see** | It changes colour as you near the limit |
+| 🏷️ **Is that price too high?** | Compare it with the average other users recorded |
+| 🛒 **Shopping trip** | Know your basket total before you reach the checkout |
+| 👛 **Cash, bank and wallet** | Every amount in its place, and transfers in a tap |
+| 📊 **Where did my salary go?** | Charts, a calendar and a summary for each category |
+| 🔄 **Change phones without worry** | Sign in and your data is back |
+| 🌍 **Your language and currency** | 14 languages, 60+ countries |
+
+## 💰 Less than a cup of coffee a month
+
+| | Free | Premium ✨ |
+|---|:---:|:---:|
+| **Price** | **$0** | **$2 a month** |
+| Transactions | 30 a month | Unlimited |
+| Receipt photos | 10 | 300 |
+| Voice, budget and charts | ✅ | ✅ |
+| Price comparison and shopping trip | ✅ | ✅ |
+| Savings goals and month comparison | | ✅ |
+| PDF and CSV reports | | ✅ |
+| One-tap backup | | ✅ |
+
+**Best value:** **$17 a year**, about $1.42 a month, a saving of roughly 29%. In Saudi Arabia: SAR 6.52 a month or SAR 56.52 a year.
+
+Your photos are not deleted when a subscription ends. They stay until you delete them.
+
+## 🔒 Your data is yours
+
+- No other user can see your spending or receipts.
+- Ghallah never asks you to connect your bank account.
+- You can delete your account and data from inside the app at any time.
+
+Read the [privacy policy](https://ghallah.pro/privacy.html) and [terms](https://ghallah.pro/terms.html).
+
+## Start in a minute
+
+1. Open **[ghallah.pro](https://ghallah.pro)** and choose your language.
+2. Create your free account.
+3. Photograph your first receipt, or say your first expense.
+
+To keep it with your other apps, choose "Add to Home screen" from your browser menu.
+
+## Tell us what you think
+
+Found a bug or have an idea? [Post it here](https://github.com/hamid114/hasseelah/issues). If you like Ghallah, a star ⭐ helps others find it.
+
+<sub>Screens are from the app itself, with sample data.</sub>
+
+**© 2027 Ghallah. All rights reserved.** The code and design may not be copied or reused without written permission.
