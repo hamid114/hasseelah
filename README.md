@@ -17,7 +17,7 @@
 **غلة يتذكّر عنك:**
 
 - 🧾 **صورة الفاتورة والضمان:** صوّرها يوم الشراء، فتبقى معك ولو ضاعت الأصلية أو بهت حبرها. وينبّهك داخل التطبيق قبل انتهاء الضمان.
-- 📍 **المتجر ومكانه:** بضغطة على زر الموقع يحفظ اسم المتجر وشارعه وحيّه، فتجده بالبحث ولو بعد سنوات.
+- 📍 **المتجر ومكانه:** بضغطة على زر الموقع يحفظ اسم المتجر ومكانه. ابحث عنه وافتحه في الخريطة، ولو بعد سنوات.
 - 📇 **«اعرضها على البائع»:** بطاقة بخط كبير فيها السلعة والمتجر والتاريخ والوقت والمبلغ، ليبحث عنها في جهازه.
 
 وفي الداخل إمكانيات ومفاجآت قد لا تخطر على بالك.
@@ -107,7 +107,7 @@ Runs in your browser on phone or computer. No download, no bank card.
 **Ghallah remembers for you:**
 
 - 🧾 **The receipt and its warranty:** photograph it the day you buy, and you still have it if the paper is lost or the ink fades. Ghallah warns you in the app before the warranty ends.
-- 📍 **The store and where it is:** tap the location button to save the store's name, street and district, then find it by search, even years later.
+- 📍 **The store and where it is:** tap the location button to save the store's name and place. Search for it and open it in a map, even years later.
 - 📇 **Show the seller:** a card in large type with the item, store, date, time and amount, so the shop can look it up in its system.
 
 Inside, there are more features and surprises you may not expect.

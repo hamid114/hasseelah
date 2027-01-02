@@ -42,14 +42,14 @@ body[data-lang=en] .ar{display:none}
 • بياناتك المالية التي تدخلها: المعاملات (أسماء السلع والمتاجر والمبالغ والفئات والتواريخ والملاحظات والكميات وطريقة الدفع) والمواقع المكتوبة معها، والملاحظات، وأهداف الادخار، والميزانية.
 • صور الفواتير (اختياري): الصور التي تلتقطها أو تختارها، مع اسم السلعة والمتجر والمبلغ ومدة الضمان. تُحفظ في حسابك ولا يراها أي مستخدم آخر، وتُحذف عند حذفها أو حذف حسابك. ننصحك بتغطية رقم البطاقة إن ظهر في الفاتورة.
 • حالة الاشتراك (مميز أم مجاني) وتاريخ التفعيل والخطة.
-• الموقع الجغرافي (اختياري): عند ضغطك على زر الموقع في المعاملة، أو عند فتح السوق المجتمعي حيث قد يطلب التطبيق إذن الموقع لتحديد مدينتك.
+• الموقع الجغرافي (اختياري): عند ضغطك على زر الموقع في المعاملة أو الفاتورة، فتُحفظ إحداثيات المتجر وعنوانه في حسابك لتفتحه لاحقًا في الخريطة. لا نتتبع موقعك في الخلفية، ولا يرى المكان المحفوظ أي مستخدم آخر، ويمكنك حذفه متى شئت. وقد يُطلب أيضًا عند فتح السوق المجتمعي حيث قد يطلب التطبيق إذن الموقع لتحديد مدينتك.
 • الإدخال الصوتي (اختياري): يُستخدم عند طلبك.
 • بيانات الاستخدام: إحصاءات مجهولة الهوية عبر Google Analytics (الصفحات المفتوحة، نوع الجهاز، الدولة التقريبية).
 • تفضيلات التطبيق (اللغة والوضع الليلي والبلد) تُحفظ في متصفحك.</p></section><section class="sec en" lang="en" dir="ltr"><h2>2. Data We Collect</h2><p>• Account data: name and email. Your password is managed by Firebase Authentication and is not visible to us.
 • Financial data you enter: transactions (item and store names, amounts, categories, dates, notes, quantities, payment method) and the locations typed with them, notes, savings goals, and budget.
 • Receipt photos (optional): photos you take or choose, with the item, store, amount and warranty period. They are stored in your account, no other user can see them, and they are deleted when you delete them or your account. We suggest covering any card number shown on the receipt.
 • Subscription status (premium or free), activation date and plan.
-• Location (optional): when you press the location button in a transaction, or when you open the community market, where the app may ask for location permission to detect your city.
+• Location (optional): when you press the location button in a transaction or receipt, the store's coordinates and address are saved in your account so you can open it in a map later. We do not track your location in the background, no other user can see the saved place, and you can remove it at any time. It may also be requested when you open the community market, where the app may ask for location permission to detect your city.
 • Voice input (optional): used when you request it.
 • Usage data: aggregated analytics via Google Analytics (pages opened, device type, approximate country).
 • App preferences (language, dark mode, country) stored in your browser.</p></section>
@@ -66,6 +66,7 @@ body[data-lang=en] .ar{display:none}
 • Whop: معالجة المدفوعات الدولية واشتراكاتها. بيانات البطاقة تُدخلها لدى Whop مباشرة.<br>• Google Play: معالجة الاشتراكات التي تشتريها داخل تطبيق أندرويد. يصلنا رمز الشراء وحالة الاشتراك فقط، ولا تصلنا بيانات بطاقتك.
 • Netlify: تشغيل خدمة التحقق من الدفع وتفعيل الاشتراك.
 • OpenStreetMap (Nominatim): تحويل إحداثيات موقعك إلى عنوان نصي عند استخدام زر الموقع أو تحديد المدينة، فتُرسَل إليها الإحداثيات.
+• خرائط Google: عند ضغطك على «افتح المتجر في الخريطة» تُرسَل إليها إحداثيات المتجر.
 • GitHub Pages: استضافة الموقع، وقد يرى مزوّد الاستضافة عنوان IP للزائر.
 • خدمة التعرف على الصوت في متصفحك أو جهازك (مثل Google في Chrome) عند استخدام الإدخال الصوتي.
 لكل جهة سياسة خصوصية خاصة بها. وقد تُعالَج بياناتك خارج بلدك لدى هذه الجهات.</p></section><section class="sec en" lang="en" dir="ltr"><h2>6. Service Providers</h2><p>We use providers that process limited data to run the service:
@@ -74,6 +75,7 @@ body[data-lang=en] .ar{display:none}
 • Whop: international payments and subscriptions. You enter card details directly with Whop.<br>• Google Play: subscriptions bought inside the Android app. We receive only the purchase token and subscription status, never your card details.
 • Netlify: runs the service that verifies payments and activates subscriptions.
 • OpenStreetMap (Nominatim): converts your location coordinates into a text address when you use the location button or city detection, so the coordinates are sent to it.
+• Google Maps: when you tap "Open store in map", the store's coordinates are sent to it.
 • GitHub Pages: website hosting; the hosting provider may see a visitor's IP address.
 • The speech recognition service of your browser or device (for example Google in Chrome) when you use voice input.
 Each provider has its own privacy policy, and your data may be processed outside your country by them.</p></section>

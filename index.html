@@ -711,6 +711,26 @@ function AuthScreen({authScreen, setAuthScreen, lang, onLang}) {
   );
 }
 
+// ══ مكان المتجر ══ geo = "خط العرض,خط الطول"، ولا يُطلب إلا بضغطة من المستخدم
+const GEO_RE = /^-?\d{1,2}\.\d{5},-?\d{1,3}\.\d{5}$/;
+const mapUrl = (geo) => "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(geo);
+const findPlace = (lang) => new Promise((ok, fail)=>{
+  if(!navigator.geolocation) { fail("none"); return; }
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const {latitude:lat, longitude:lng, accuracy} = pos.coords, geo = lat.toFixed(5)+","+lng.toFixed(5);
+    let name = "";
+    const stop = new AbortController(), timer = setTimeout(()=>stop.abort(), 8000);
+    try {   // العنوان المكتوب إضافة فقط: لو تعذّر يبقى المكان محفوظًا
+      const d = await (await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&zoom=18&addressdetails=1&accept-language=${lang}`,{signal:stop.signal})).json(), a = d.address||{};
+      name = [a.shop||a.amenity||a.building||a.tourism, a.road||a.pedestrian||a.footway||a.path, a.neighbourhood||a.suburb||a.quarter||a.district, a.city||a.town||a.village||a.county].filter(Boolean).slice(0,3).join(lang==="ar"?"، ":", ").slice(0,80);
+    } catch(e) {}
+    clearTimeout(timer); ok({geo, name, rough:accuracy>200});
+  }, e=>fail(e && e.code===1 ? "denied" : "gps"), {timeout:15000, enableHighAccuracy:true, maximumAge:0});
+});
+const placeFail = (why, ar) => "❌ "+(why==="denied" ? (ar?"لم تسمح بالموقع. فعّله من إعدادات الجوال أو المتصفح":"Location is not allowed. Turn it on in your phone or browser settings") : why==="none" ? (ar?"هذا الجهاز لا يدعم تحديد الموقع":"This device does not support location") : (ar?"تعذّر تحديد الموقع. شغّل GPS وجرّب مرة أخرى":"Could not find your location. Turn on GPS and try again"));
+const placeDone = (r, ar) => r.rough ? "⚠️ "+(ar?"حُفظ مكان تقريبي. جرّب من الجوال لدقة أفضل":"Saved an approximate place. Use your phone for better accuracy") : "✅ "+(ar?"حُفظ مكان المتجر":"Store location saved");
+const MapLink = ({geo, ar, style}) => React.createElement('a', {href:mapUrl(geo),target:"_blank",rel:"noopener noreferrer",style}, ar?"🗺️ افتح المتجر في الخريطة":"🗺️ Open store in map");
+
 // ══ فواتيري والضمان ══
 // البيانات: users/<uid>/receipts/<خانة> والصورة وحدها في receiptImages/<خانة>، فلا تُحمَّل الصور إلا عند فتحها
 const RC_FREE = 10, RC_PRO = 300, RC_MAX = 350000, RC_WARN_DAYS = 30;
@@ -780,7 +800,7 @@ function ReceiptsScreen({ar, title, uid, list, waiting, failed, pro, currency, f
   const h = React.createElement, L = (a,b) => ar?a:b;
   const [add, setAdd] = useState(false), [photo, setPhoto] = useState(null), [q, setQ] = useState("");
   const today = () => { const d = new Date(); return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
-  const [f, setF] = useState({name:"",store:"",amount:"",date:today(),time:""});
+  const [f, setF] = useState({name:"",store:"",amount:"",date:today(),time:"",geo:""}), [locating, setLocating] = useState(false), formNo = useRef(0);
   const [view, setView] = useState(()=>focus ? list.find(r=>r.txId===focus)||null : null), [img, setImg] = useState(null), [zoom, setZoom] = useState(false), [edit, setEdit] = useState(false), [card, setCard] = useState(false);
   const limit = pro ? RC_PRO : RC_FREE, used = list.length + waiting.length, full = used >= limit;
   const fmt = (d) => new Date(d).toLocaleDateString(ar?"ar-SA-u-ca-gregory-nu-latn":"en-GB",{year:"numeric",month:"short",day:"numeric"});
@@ -798,8 +818,8 @@ function ReceiptsScreen({ar, title, uid, list, waiting, failed, pro, currency, f
     if(!photo) { notify("⚠️ "+L("صوّر الفاتورة أولًا","Add the receipt photo first")); return; }
     if(!f.name.trim()) { notify("⚠️ "+L("اكتب اسم الجهاز أو السلعة","Enter the item name")); return; }
     if(!f.date || new Date(f.date) > new Date(Date.now()+86400000)) { notify("⚠️ "+L("تاريخ الشراء غير صحيح","Check the purchase date")); return; }
-    onSave({name:f.name, store:f.store, amount, date:new Date(f.date+"T12:00:00").toISOString(), time:f.time, txId:0}, photo);
-    setAdd(false); setPhoto(null); setF({name:"",store:"",amount:"",date:today(),time:""});
+    onSave({name:f.name, store:f.store, amount, date:new Date(f.date+"T12:00:00").toISOString(), time:f.time, geo:f.geo, txId:0}, photo);
+    setAdd(false); setPhoto(null); setF({name:"",store:"",amount:"",date:today(),time:"",geo:""});
   };
   const share = async () => {
     const blob = await (await fetch(img)).blob(), name = "receipt-"+cur.date.slice(0,10)+".jpg", file = new File([blob], name, {type:"image/jpeg"});
@@ -812,6 +832,9 @@ function ReceiptsScreen({ar, title, uid, list, waiting, failed, pro, currency, f
     try { await db.runTransaction(async tx=>{ tx.delete(base.collection("receipts").doc(cur.slot)); tx.delete(base.collection("receiptImages").doc(cur.slot)); }); setView(null); notify("🗑️ "+L("حُذفت الفاتورة","Receipt deleted")); }
     catch(e) { notify("❌ "+L("لم تُحذف. تحقق من اتصالك","Not deleted. Check your connection")); }
   };
+  const locate = (use) => { setLocating(true); notify(L("📍 جارٍ تحديد الموقع...","📍 Finding your location..."));
+    findPlace(ar?"ar":"en").then(r=>{ const done = use(r); return Promise.resolve(done).then(()=>notify(placeDone(r,ar))); }).catch(e=>notify(typeof e==="string" ? placeFail(e,ar) : "❌ "+L("لم يُحفظ. تحقق من اتصالك","Not saved. Check your connection"))).then(()=>setLocating(false)); };
+  const setGeo = (slot, data) => base.collection("receipts").doc(slot).update(data);
   const setMonths = (m) => { setEdit(false); base.collection("receipts").doc(cur.slot).update({months:m,warrantyEnd:rcEnd(cur.date,m)}).then(()=>notify("✅ "+L("حُدّث الضمان","Warranty updated"))).catch(()=>notify("❌ "+L("لم يُحفظ. تحقق من اتصالك","Not saved. Check your connection"))); };
   const status = (r) => { const d = rcDays(r);
     return d===null ? null : d<0 ? {t:L("انتهى الضمان","Warranty ended"),c:"#4b5563",b:"#f1f5f9"} : d===0 ? {t:L("ينتهي الضمان اليوم","Warranty ends today"),c:"#9a3412",b:"#ffedd5"} : {t:L("باقي ","")+rcSpan(d,ar)+L(" من الضمان"," of warranty left"),c:d<=RC_WARN_DAYS?"#9a3412":"#166534",b:d<=RC_WARN_DAYS?"#ffedd5":"#dcfce7"}; };
@@ -842,7 +865,10 @@ function ReceiptsScreen({ar, title, uid, list, waiting, failed, pro, currency, f
       : h('img', {src:img,alt:L("فاتورة ","Receipt: ")+cur.name,onClick:()=>setZoom(z=>!z),style:{display:"block",width:zoom?"250%":"100%",maxWidth:"none",cursor:zoom?"zoom-out":"zoom-in"}})),
     img && img.startsWith("data:") && h('div', {style:{fontSize:13,color:"#4b5563",textAlign:"center",marginTop:-6,marginBottom:12}}, L("اضغط الصورة للتكبير","Tap the photo to zoom")),
     h('button', {onClick:share,disabled:!img||!img.startsWith("data:"),style:{...big,background:"#1D4ED8",color:"#fff",marginBottom:10}}, L("📤 مشاركة أو حفظ الصورة","📤 Share or save photo")),
-    h('button', {onClick:()=>{ setCard(true); window.scrollTo(0,0); },style:{...big,background:"#f59e0b",color:"#1a0a00",marginBottom:10}}, L("🪪 اعرضها على البائع","🪪 Show the seller")),
+    h('button', {onClick:()=>{ setCard(true); window.scrollTo(0,0); },style:{...big,background:"#f59e0b",color:"#1a0a00",marginBottom:10}}, L("📇 اعرضها على البائع","📇 Show the seller")),
+    cur.geo ? h('div', {style:{marginBottom:10}}, h(MapLink, {geo:cur.geo,ar,style:{...big,display:"flex",alignItems:"center",justifyContent:"center",boxSizing:"border-box",textDecoration:"none",background:"#ecfdf5",color:"#166534",border:"1px solid #86efac"}}),
+        h('button', {onClick:()=>{ if(window.confirm(L("حذف مكان المتجر من هذه الفاتورة؟","Remove the store location from this receipt?"))) setGeo(cur.slot,{geo:""}).catch(()=>notify("❌ "+L("لم يُحفظ. تحقق من اتصالك","Not saved. Check your connection"))); },style:{display:"block",margin:"0 auto",background:"none",border:"none",color:"#4b5563",minHeight:44,cursor:"pointer",fontFamily:"inherit",fontSize:14,textDecoration:"underline"}}, L("حذف مكان المتجر","Remove store location")))
+      : h('button', {disabled:locating,onClick:()=>{ const slot = cur.slot, store = cur.store; locate(r=>setGeo(slot, store?{geo:r.geo}:{geo:r.geo,store:r.name})); },style:{...big,background:"#ecfdf5",color:"#166534",border:"1px solid #86efac",marginBottom:10}}, locating?L("جارٍ تحديد الموقع...","Finding your location..."):L("📍 أنا في المتجر الآن، احفظ مكانه","📍 I'm at the store, save its location")),
     edit ? h('div', {style:{display:"flex",flexWrap:"wrap",gap:8,marginBottom:10}}, RC_MONTHS.map(m=>h('button',{key:m,onClick:()=>setMonths(m),style:{minHeight:44,padding:"8px 14px",borderRadius:12,border:cur.months===m?"2px solid #1D4ED8":"1px solid #cbd5e1",background:"#fff",color:"#1e3a5f",cursor:"pointer",fontFamily:"inherit",fontSize:14,fontWeight:700}},rcLabel(m,ar))))
       : h('button', {onClick:()=>setEdit(true),style:{...big,background:"#EFF6FF",color:"#1D4ED8",border:"1px solid #93C5FD",marginBottom:10}}, L("🛡️ تعديل مدة الضمان","🛡️ Change warranty")),
     h('button', {onClick:remove,style:{...big,background:"none",color:"#b91c1c",fontSize:15}}, L("حذف الفاتورة","Delete receipt")));
@@ -855,10 +881,12 @@ function ReceiptsScreen({ar, title, uid, list, waiting, failed, pro, currency, f
         h('div', {style:{height:12}}),
         h('input', {style:inp,placeholder:L("اسم الجهاز أو السلعة","Item name"),value:f.name,maxLength:80,onChange:e=>setF({...f,name:e.target.value})}),
         h('input', {style:inp,placeholder:L("المتجر (اختياري)","Store (optional)"),value:f.store,maxLength:80,onChange:e=>setF({...f,store:e.target.value})}),
+        f.geo ? h('div', {style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,background:"#ecfdf5",border:"1px solid #86efac",borderRadius:12,padding:"8px 14px",marginBottom:10,fontSize:14,fontWeight:700,color:"#166534"}}, L("📍 حُفظ مكان المتجر","📍 Store location saved"), h('button',{type:"button",onClick:()=>setF(p=>({...p,geo:""})),style:{background:"none",border:"none",color:"#b91c1c",minHeight:44,cursor:"pointer",fontFamily:"inherit",fontSize:14,fontWeight:700}},L("إزالة","Remove")))
+          : h('button', {type:"button",disabled:locating,onClick:()=>{ const n = formNo.current; locate(r=>{ if(n===formNo.current) setF(p=>({...p,geo:r.geo,store:p.store.trim()?p.store:r.name})); }); },style:{width:"100%",minHeight:48,background:"#EFF6FF",border:"1px solid #93C5FD",color:"#1D4ED8",borderRadius:12,marginBottom:10,cursor:"pointer",fontFamily:"inherit",fontSize:14,fontWeight:800}}, locating?L("جارٍ تحديد الموقع...","Finding your location..."):L("📍 أنا في المتجر الآن، احفظ مكانه","📍 I'm at the store, save its location")),
         h('input', {style:inp,inputMode:"decimal",placeholder:L("المبلغ (اختياري)","Amount (optional)")+" "+currency,value:f.amount,onChange:e=>{ if(/^\d{0,9}\.?\d{0,3}$/.test(e.target.value)) setF({...f,amount:e.target.value}); }}),
         h('label', {style:{display:"block",fontSize:14,fontWeight:700,color:"#1e3a5f",marginBottom:6}}, L("تاريخ الشراء","Purchase date"), h('input', {type:"date",style:{...inp,marginTop:6},value:f.date,max:today(),onChange:e=>setF({...f,date:e.target.value})})),
         h('label', {style:{display:"block",fontSize:14,fontWeight:700,color:"#1e3a5f",marginBottom:6}}, L("الوقت كما في الفاتورة (اختياري)","Time on the receipt (optional)"), h('input', {type:"time",style:{...inp,marginTop:6},value:f.time,onChange:e=>setF({...f,time:e.target.value})})),
-        h('div', {style:{display:"flex",gap:10}}, h('button',{onClick:()=>{setAdd(false);setPhoto(null);},style:{...big,flex:1,background:"#f1f5f9",color:"#1e3a5f"}},L("إلغاء","Cancel")), h('button',{onClick:save,style:{...big,flex:2,background:"#1D4ED8",color:"#fff"}},L("حفظ الفاتورة","Save receipt"))))
+        h('div', {style:{display:"flex",gap:10}}, h('button',{onClick:()=>{formNo.current++;setAdd(false);setPhoto(null);setF(p=>({...p,geo:""}));},style:{...big,flex:1,background:"#f1f5f9",color:"#1e3a5f"}},L("إلغاء","Cancel")), h('button',{onClick:save,disabled:locating,style:{...big,flex:2,opacity:locating?0.6:1,background:"#1D4ED8",color:"#fff"}},L("حفظ الفاتورة","Save receipt"))))
     : h('button', {onClick:()=>{ if(!blocked()) setAdd(true); },style:{...big,background:"#f59e0b",color:"#1a0a00",marginBottom:14,minHeight:56}}, L("📸 أضف فاتورة","📸 Add a receipt")),
     failed && h('div', {role:"alert",style:{background:"#fff0f0",border:"1px solid #fca5a5",borderRadius:12,padding:"10px 14px",fontSize:14,color:"#b91c1c",marginBottom:12}}, L("تعذّر الاتصال بفواتيرك الآن.","Could not reach your receipts right now.")),
     waiting.length>0 && h('div', {style:{background:"#fff7ed",border:"1px solid #fdba74",borderRadius:14,padding:"12px 14px",marginBottom:12,fontSize:14,color:"#9a3412",lineHeight:1.7}},
@@ -1456,7 +1484,7 @@ function App() {
   };
   const storeReceipt = (meta, photo) => {
     const uid = live.current.uid;
-    const item = {img:photo.img, meta:{rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8), name:meta.name.trim().slice(0,80), store:(meta.store||"").trim().slice(0,80), date:meta.date, amount:meta.amount||0, currency, months:photo.months, time:/^\d\d:\d\d$/.test(meta.time||"")?meta.time:"", warrantyEnd:rcEnd(meta.date,photo.months), thumb:photo.thumb, txId:meta.txId||0, createdAt:new Date().toISOString()}};
+    const item = {img:photo.img, meta:{rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8), name:meta.name.trim().slice(0,80), store:(meta.store||"").trim().slice(0,80), date:meta.date, amount:meta.amount||0, currency, months:photo.months, time:/^\d\d:\d\d$/.test(meta.time||"")?meta.time:"", geo:GEO_RE.test(meta.geo||"")?meta.geo:"", warrantyEnd:rcEnd(meta.date,photo.months), thumb:photo.thumb, txId:meta.txId||0, createdAt:new Date().toISOString()}};
     if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});   // نطلب ألا يمسح الجهاز ما لم يُرفع بعد
     try { rcSetQueue(uid, [...rcQueue(uid), item]); }
     catch(e) { notify("❌ "+(isRTL?"لا توجد مساحة كافية لحفظ الفاتورة على جهازك":"Not enough space on your device for the receipt")); return false; }
@@ -1660,7 +1688,7 @@ function App() {
       // Edit mode — update existing
       setExpenses(p=>p.map(e=>e.id===newExp._editId ? {
         ...e, name:newExp.name, amount:parsedAmount, type:newExp.type,
-        category:newExp.category, location:newExp.location||"",
+        category:newExp.category, location:newExp.location||"", geo:newExp.location?newExp.geo||"":"",
         date:newExp.date?new Date(newExp.date).toISOString():e.date,
         account:newExp.account, note:newExp.note, qty:newExp.qty||"", paymentMethod:newExp.paymentMethod
       } : e));
@@ -1670,9 +1698,9 @@ function App() {
     }
 
     const txId = Date.now();
-    if(rcPhoto && newExp.type==="expense" && !storeReceipt({name:newExp.name, store:newExp.location, amount:parsedAmount, date:newExp.date?new Date(newExp.date).toISOString():new Date().toISOString(), time:newExp.date?String(newExp.date).slice(11,16):"", txId}, rcPhoto)) return;
+    if(rcPhoto && newExp.type==="expense" && !storeReceipt({name:newExp.name, store:newExp.location, geo:newExp.geo, amount:parsedAmount, date:newExp.date?new Date(newExp.date).toISOString():new Date().toISOString(), time:newExp.date?String(newExp.date).slice(11,16):"", txId}, rcPhoto)) return;
     setRcPhoto(null);
-    setExpenses(p=>[{id:txId,name:newExp.name,amount:parseFloat(newExp.amount),type:newExp.type,category:newExp.category,location:newExp.location||"",date:newExp.date?new Date(newExp.date).toISOString():new Date().toISOString(),prevAmount:ex?ex.amount:null,account:newExp.account,note:newExp.note,qty:newExp.qty||"",paymentMethod:newExp.paymentMethod},...p]);
+    setExpenses(p=>[{id:txId,name:newExp.name,amount:parseFloat(newExp.amount),type:newExp.type,category:newExp.category,location:newExp.location||"",geo:newExp.location?newExp.geo||"":"",date:newExp.date?new Date(newExp.date).toISOString():new Date().toISOString(),prevAmount:ex?ex.amount:null,account:newExp.account,note:newExp.note,qty:newExp.qty||"",paymentMethod:newExp.paymentMethod},...p]);
 
     // Community price comparison
     // المصروفات فقط: لا نرسل الدخل (كالراتب) إلى متوسط الأسعار العام
@@ -2280,7 +2308,7 @@ function App() {
                 , React.createElement('div', { style: {flex:1},}
                   , React.createElement('div', { style: {fontWeight:700,fontSize:15,color:darkMode?"#f1f5f9":"#1a1a2e",marginBottom:3},}, hl(e.name))
                   , React.createElement('div', { style: {fontSize:13,color:"#4b5563",display:"flex",flexWrap:"wrap",gap:6},}
-                    , e.location&&React.createElement('span', null, "📍 " , hl(e.location))
+                    , e.location&&(e.geo ? React.createElement('a', {href:mapUrl(e.geo),target:"_blank",rel:"noopener noreferrer",title:isRTL?"افتح المتجر في الخريطة":"Open store in map",style:{color:"#1D4ED8",fontWeight:700}}, "🗺️ " , hl(e.location)) : React.createElement('span', null, "📍 " , hl(e.location)))
                     , React.createElement('span', null, e.account==="cash"?"💵":e.account==="bank"?"🏦":"👜", " " , t[e.account])
                     , e.qty&&React.createElement('span', {style:{background:"rgba(59,130,246,0.1)",borderRadius:6,padding:"1px 6px",color:"#1D4ED8",fontWeight:600}}, "📦 " , e.qty)
                     , e.note&&React.createElement('span', null, "📝 " , hl(e.note))
@@ -2296,7 +2324,7 @@ function App() {
                 , React.createElement('div', { style: {fontWeight:900,fontSize:20,color:e.type==="income"?"#166534":"#dc2626",letterSpacing:"-0.5px"},}, e.type==="income"?"+":"-", e.amount.toLocaleString())
                 , React.createElement('div', { style: {fontSize:12,color:"#4b5563",marginBottom:6},}, currency, " · "  , new Date(e.date).toLocaleDateString(), " · ", new Date(e.date).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:true}))
                 , React.createElement('div', {style:{display:"flex",gap:4,justifyContent:isRTL?"flex-start":"flex-end"}}
-                  , React.createElement('button', { onClick: ()=>{ setNewExp({name:e.name,amount:String(e.amount),category:e.category,location:e.location||"",account:e.account||"cash",note:e.note||"",qty:e.qty||"",type:e.type,paymentMethod:e.paymentMethod||"cash",date:new Date(new Date(e.date)-new Date(e.date).getTimezoneOffset()*60000).toISOString().slice(0,16),_editId:e.id}); setShowAdd(true); }, style: {background:"rgba(59,130,246,0.08)",border:"none",color:"#1D4ED8",borderRadius:8,padding:"3px 10px",cursor:"pointer",fontSize:13,fontFamily:"inherit"},}, "✏️")
+                  , React.createElement('button', { onClick: ()=>{ setNewExp({name:e.name,amount:String(e.amount),category:e.category,location:e.location||"",geo:e.geo||"",account:e.account||"cash",note:e.note||"",qty:e.qty||"",type:e.type,paymentMethod:e.paymentMethod||"cash",date:new Date(new Date(e.date)-new Date(e.date).getTimezoneOffset()*60000).toISOString().slice(0,16),_editId:e.id}); setShowAdd(true); }, style: {background:"rgba(59,130,246,0.08)",border:"none",color:"#1D4ED8",borderRadius:8,padding:"3px 10px",cursor:"pointer",fontSize:13,fontFamily:"inherit"},}, "✏️")
                   , React.createElement('button', { onClick: ()=>delExpense(e.id), style: {background:"rgba(239,68,68,0.07)",border:"none",color:"#b91c1c",borderRadius:8,padding:"3px 10px",cursor:"pointer",fontSize:13,fontFamily:"inherit"},}, t.delete)
                 )
               )
@@ -4656,9 +4684,9 @@ function App() {
               , React.createElement('input', { className: "inp", type: "text", inputMode: "decimal", pattern: "[0-9]*\.?[0-9]*", placeholder: `${t.price} (${currency})`, value: newExp.amount, onChange: e=>{ const v=e.target.value; if(/^\d*\.?\d*$/.test(v)) setNewExp(p=>({...p,amount:v})); }, autoComplete:"off",})
               , React.createElement('div', { style: {display:"flex",gap:8,alignItems:"center"},}
                 , React.createElement('div', {style:{flex:1,position:"relative"}}
-                  , React.createElement('input', { className: "inp", style:{width:"100%"}, placeholder: `📍 ${t.location}`, defaultValue: newExp.location,
+                  , React.createElement('input', { id: "hs-loc", className: "inp", style:{width:"100%"}, placeholder: `📍 ${t.location}`, defaultValue: newExp.location,
                       onBlur: e=>{ setTimeout(()=>setNewExp(p=>({...p,_locSuggest:false})),200); setNewExp(p=>({...p,location:e.target.value})); },
-                      onChange: e=>{ const val=e.target.value; setNewExp(p=>({...p,location:val,_locSuggest:val.length>0})); }, autoComplete:"off"})
+                      onChange: e=>{ const val=e.target.value; setNewExp(p=>({...p,location:val,geo:val.trim()?p.geo:"",_locSuggest:val.length>0})); }, autoComplete:"off"})
                   , newExp._locSuggest && (()=>{
                       const val=(newExp.location||"").toLowerCase();
                       const matches=[...new Set(expenses.filter(e=>e.location&&e.location.toLowerCase().includes(val)).map(e=>e.location))].slice(0,4);
@@ -4668,7 +4696,7 @@ function App() {
                             const visits=expenses.filter(e=>e.location===loc).sort((a,b)=>new Date(b.date)-new Date(a.date));
                             const lastDate=visits[0]?new Date(visits[0].date).toLocaleDateString(isRTL?"ar-SA":"en-US",{month:"short",day:"numeric"}):"";
                             const items=visits.slice(0,2).map(e=>e.name).join("، ");
-                            return React.createElement('div', {key:i, onMouseDown:()=>setNewExp(p=>({...p,location:loc,_locSuggest:false})),
+                            return React.createElement('div', {key:i, onMouseDown:()=>{ const el=document.getElementById("hs-loc"); if(el) el.value=loc; const g=visits.find(v=>v.geo); setNewExp(p=>({...p,location:loc,geo:g?g.geo:"",_locSuggest:false})); },
                               style:{padding:"10px 14px",cursor:"pointer",borderBottom:i<matches.length-1?"1px solid #f0f4ff":"none"}}
                               , React.createElement('div', {style:{display:"flex",justifyContent:"space-between"}}
                                 , React.createElement('span', {style:{fontWeight:600,fontSize:14,color:"#1e3a5f"}}, "📍 ", loc)
@@ -4683,38 +4711,15 @@ function App() {
                 , React.createElement('button', {
                   type: "button",
                   onClick: ()=>{
-                    if(!navigator.geolocation){ notify("❌ "+(isRTL?"الجهاز لا يدعم GPS":"GPS not supported")); return; }
-                    notify(isRTL?"📍 جاري تحديد موقعك...":"📍 Getting location...");
-                    navigator.geolocation.getCurrentPosition(
-                      pos=>{
-                        const {latitude:lat,longitude:lng}=pos.coords;
-                        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&zoom=18&addressdetails=1&accept-language=${langCode.startsWith("ar")?"ar":"en"}`)
-                          .then(r=>r.json())
-                          .then(d=>{
-                            const addr=d.address||{};
-                            const parts = [
-                              addr.shop||addr.amenity||addr.building||addr.tourism||"",
-                              addr.road||addr.pedestrian||addr.footway||addr.path||"",
-                              addr.neighbourhood||addr.suburb||addr.quarter||addr.district||"",
-                              addr.city||addr.town||addr.village||addr.county||"",
-                            ].filter(Boolean);
-                            const loc = parts.slice(0,3).join("، ");
-                            setNewExp(p=>({...p,location:loc}));
-                            const input = document.querySelector('input[placeholder*="location"], input[placeholder*="موقع"]');
-                            if(input) { input.value = loc; }
-                            notify("✅ "+(isRTL?"تم تحديد الموقع":"Location detected"));
-                          })
-                          .catch(()=>{
-                            const coords = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-                            setNewExp(p=>({...p,location:coords}));
-                            const input = document.querySelector('input[placeholder*="location"], input[placeholder*="موقع"]');
-                            if(input) { input.value = coords; }
-                            notify("📍 "+lat.toFixed(4)+", "+lng.toFixed(4));
-                          });
-                      },
-                      err=>notify("❌ "+(isRTL?"تعذّر الوصول للموقع. تأكد من تفعيل GPS":"Location access denied. Enable GPS")),
-                      {timeout:15000, enableHighAccuracy:true, maximumAge:0}
-                    );
+                    notify(isRTL?"📍 جارٍ تحديد الموقع...":"📍 Finding your location...");
+                    const el = document.getElementById("hs-loc");
+                    findPlace(langCode.startsWith("ar")?"ar":"en").then(r=>{
+                      if(!el || !el.isConnected) return;   // أُغلقت النافذة قبل وصول الموقع
+                      const typed = el ? el.value.trim() : "", loc = typed || r.name || (isRTL?"موقع محفوظ":"Saved place");
+                      if(el) el.value = loc;
+                      setNewExp(p=>({...p,location:loc,geo:r.geo}));
+                      notify(placeDone(r,isRTL));
+                    }).catch(why=>notify(placeFail(why,isRTL)));
                   },
                   style: {background:"linear-gradient(135deg,#2563EB,#1D4ED8)",border:"none",color:"white",padding:"11px 14px",borderRadius:12,cursor:"pointer",fontSize:18,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"},
                   title: isRTL?"تحديد الموقع تلقائياً":"Auto-detect location",}
