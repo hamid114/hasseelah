@@ -12,11 +12,15 @@
 
 <div dir="rtl">
 
-## تعطّلت الغسالة… وأين الفاتورة؟
+## هل تخشى ضياع فاتورة الضمان؟<br>هل تنسى المتاجر التي اشتريت منها؟
 
-الضمان ما زال ساريًا، لكن الفاتورة ضاعت، أو بهت حبرها حتى صارت ورقة بيضاء.
+**غلة يتذكّر عنك:**
 
-**غلة يحفظها لك.** صوّر الفاتورة يوم الشراء، وهو يتابع مدة الضمان وينبّهك داخل التطبيق قبل أن تنتهي. وعندما تحتاجها، اضغط **«اعرضها على البائع»**، فتظهر بخط كبير: السلعة والمتجر والتاريخ والوقت والمبلغ، ليبحث عنها في جهازه.
+- 🧾 **صورة الفاتورة والضمان:** صوّرها يوم الشراء، فتبقى معك ولو ضاعت الأصلية أو بهت حبرها. وينبّهك داخل التطبيق قبل انتهاء الضمان.
+- 📍 **المتجر ومكانه:** بضغطة على زر الموقع يحفظ اسم المتجر وشارعه وحيّه، فتجده بالبحث ولو بعد سنوات.
+- 🪪 **«اعرضها على البائع»:** بطاقة بخط كبير فيها السلعة والمتجر والتاريخ والوقت والمبلغ، ليبحث عنها في جهازه.
+
+وفي الداخل إمكانيات ومفاجآت قد لا تخطر على بالك.
 
 <div align="center"><img src="readme-receipt-ar.png" alt="صورة الفاتورة مع عدّاد الضمان، ثم البطاقة التي تُعرض على البائع" width="100%"></div>
 
@@ -98,11 +102,15 @@ Runs in your browser on phone or computer. No download, no bank card.
 
 </div>
 
-## The washing machine just died. Where's the receipt?
+## Afraid of losing a warranty receipt?<br>Can't remember which store you bought it from?
 
-It's still under warranty, but the receipt is lost, or the ink has faded to a blank slip of paper.
+**Ghallah remembers for you:**
 
-**Ghallah keeps it for you.** Photograph the receipt the day you buy. Ghallah counts down the warranty and warns you in the app before it ends. When you need it, tap **Show the seller**: the item, store, date, time and amount appear in large type, so the shop can look it up in its system.
+- 🧾 **The receipt and its warranty:** photograph it the day you buy, and you still have it if the paper is lost or the ink fades. Ghallah warns you in the app before the warranty ends.
+- 📍 **The store and where it is:** tap the location button to save the store's name, street and district, then find it by search, even years later.
+- 🪪 **Show the seller:** a card in large type with the item, store, date, time and amount, so the shop can look it up in its system.
+
+Inside, there are more features and surprises you may not expect.
 
 <img src="readme-receipt-en.png" alt="A receipt photo with its warranty countdown, and the card you show the seller" width="100%">
 
