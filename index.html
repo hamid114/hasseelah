@@ -497,6 +497,7 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
   };
 
   return React.createElement('div', {
+    dir:isAr?"rtl":"ltr",
     style:{minHeight:"100vh",background:"#f7f8fc",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"24px",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif"}
   }
     // Logo
@@ -586,8 +587,8 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
     )
 
     // Back to login from forgot
-    , authScreen==="forgot" && React.createElement('button', {onClick:()=>{setAuthScreen("login");setError("");setSuccess("");},style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:14,cursor:"pointer",fontFamily:"inherit"}}, isAr?"← العودة لتسجيل الدخول":"← Back to Login")
-    , React.createElement('button', {onClick:()=>setAuthScreen("landing"),style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginTop:8}}, isAr?"← العودة للصفحة الرئيسية":"← Back to Home")
+    , authScreen==="forgot" && React.createElement('button', {onClick:()=>{setAuthScreen("login");setError("");setSuccess("");},style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:14,cursor:"pointer",fontFamily:"inherit"}}, isAr?"→ العودة لتسجيل الدخول":"← Back to Login")
+    , React.createElement('button', {onClick:()=>setAuthScreen("landing"),style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginTop:8}}, isAr?"→ العودة للصفحة الرئيسية":"← Back to Home")
     )
   );
 }
@@ -758,7 +759,7 @@ function App() {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
 
-  const isRTL = langInfo.dir === "rtl";
+  const isRTL = publicPage ? landingLang !== "en" : langInfo.dir === "rtl"; // صفحات ما قبل الدخول تتبع لغة الواجهة الأولى
   const isSAR = langInfo.currencyCode === "SAR"; // الدفع عبر ميسر بالريال
   const planPrice = (k) => IN_PLAY ? (playPrices && playPrices[k] ? playPrices[k].text : playFailed ? "—" : "...")
     : isSAR ? (k==="monthly"?"6.52 ":"56.52 ")+(isRTL?"ر.س":"SAR") : (k==="monthly"?"$2":"$17");
@@ -3953,8 +3954,8 @@ function App() {
   if (publicPage) {
     const pageMap = {terms: TermsScreen, refund: RefundScreen, privacy: PrivacyScreen};
     const PageComp = pageMap[publicPage];
-    return React.createElement('div', {style:{minHeight:"100vh",background:"#f7f8fc",padding:"24px 20px",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif",direction:"rtl"}}
-      , React.createElement('button', {onClick:()=>{ setPublicPage(null); setAuthScreen("landing"); }, style:{background:"rgba(59,130,246,0.1)",border:"1px solid rgba(59,130,246,0.2)",color:"#1D4ED8",borderRadius:10,padding:"6px 14px",cursor:"pointer",fontSize:14,fontFamily:"inherit",marginBottom:16}}, "← رجوع")
+    return React.createElement('div', {style:{minHeight:"100vh",background:"#f7f8fc",padding:"24px 20px",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif",direction:isRTL?"rtl":"ltr"}}
+      , React.createElement('button', {onClick:()=>{ setPublicPage(null); setAuthScreen("landing"); }, style:{background:"rgba(59,130,246,0.1)",border:"1px solid rgba(59,130,246,0.2)",color:"#1D4ED8",borderRadius:10,padding:"6px 14px",cursor:"pointer",fontSize:14,fontFamily:"inherit",marginBottom:16}}, isRTL?"→ رجوع":"← Back")
       , PageComp ? React.createElement(PageComp, null) : null
     );
   }
@@ -4064,7 +4065,7 @@ function App() {
       }
         , React.createElement('div', {style:{fontSize:44, marginBottom:8}}, s.icon)
         , React.createElement('div', {style:{fontSize:18, fontWeight:800, color:"white", marginBottom:4}}, s.text)
-        , React.createElement('div', {style:{fontSize:13, color:"#1e40af", marginBottom:10}}, s.sub)
+        , React.createElement('div', {style:{fontSize:13, color:"#dbeafe", marginBottom:10}}, s.sub)
         , React.createElement('div', {style:{display:"flex", justifyContent:"center", gap:6}}
           , slogans.map((_,i)=>React.createElement('div', {key:i, style:{
               width: i===idx ? 20 : 6, height:6, borderRadius:3,
@@ -4072,16 +4073,16 @@ function App() {
               transition:"all 0.3s"
             }}))
         )
-        , React.createElement('div', {style:{fontSize:12, color:"rgba(255,255,255,0.4)", marginTop:8}}, isRTL?"اضغط للتالي ›":"Tap for next ›")
+        , React.createElement('div', {style:{fontSize:12, color:"#dbeafe", marginTop:8}}, isRTL?"اضغط للتالي ›":"Tap for next ›")
       );
     };
 
     if (authScreen === "landing") {
-      return React.createElement('div', {style:{minHeight:"100vh",background:"linear-gradient(160deg,#1e3a5f 0%,#1D4ED8 100%)",display:"flex",flexDirection:"column",alignItems:"center",padding:"32px 24px",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif"}}
+      return React.createElement('div', {dir:landingLang==="en"?"ltr":"rtl",style:{minHeight:"100vh",background:"linear-gradient(160deg,#1e3a5f 0%,#1D4ED8 100%)",display:"flex",flexDirection:"column",alignItems:"center",padding:"32px 24px",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif"}}
         , React.createElement('div', {style:{textAlign:"center",marginBottom:24}}
           , React.createElement('div', {style:{fontSize:72,marginBottom:8}}, "🌾")
           , React.createElement('div', {style:{fontSize:32,fontWeight:900,color:"#D4AF37",marginBottom:4}}, "غلة · Ghallah")
-          , React.createElement('div', {style:{fontSize:14,color:"#1e40af"}}, landingLang==="en" ? "Smart Personal Finance App" : "تطبيق تتبع المصاريف الذكي")
+          , React.createElement('div', {style:{fontSize:14,color:"#dbeafe"}}, landingLang==="en" ? "Smart Personal Finance App" : "تطبيق تتبع المصاريف الذكي")
           , landingLang==="ar" && React.createElement(SloganCarousel, null)
         )
 
@@ -4092,7 +4093,7 @@ function App() {
 
         , landingLang==="en" && React.createElement('div', {style:{background:"rgba(255,255,255,0.1)",borderRadius:16,padding:"16px",marginBottom:16,width:"100%",maxWidth:400,textAlign:"left",direction:"ltr"}}
           , React.createElement('div', {style:{fontSize:15,fontWeight:700,color:"white",marginBottom:8}}, "Ghallah — Personal Finance Management App")
-          , React.createElement('div', {style:{fontSize:13,color:"#1e40af",lineHeight:1.6}}, "A cloud-based SaaS app to track expenses, set savings goals, and manage budgets. Supports 60+ countries and currencies. Available as a Progressive Web App (PWA) on all devices.")
+          , React.createElement('div', {style:{fontSize:13,color:"#dbeafe",lineHeight:1.6}}, "A cloud-based SaaS app to track expenses, set savings goals, and manage budgets. Supports 60+ countries and currencies. Available as a Progressive Web App (PWA) on all devices.")
         )
 
         , React.createElement('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,width:"100%",maxWidth:400,marginBottom:24}}
@@ -4110,15 +4111,15 @@ function App() {
         )
 
         , !IN_PLAY && React.createElement('div', {style:{background:"rgba(255,255,255,0.15)",borderRadius:18,padding:"16px 24px",marginBottom:24,width:"100%",maxWidth:400,textAlign:"center"}}
-          , React.createElement('div', {style:{fontSize:14,color:"#1e40af",marginBottom:4}}, landingLang==="en"?"Premium Subscription":"الاشتراك المميز")
+          , React.createElement('div', {style:{fontSize:14,color:"#dbeafe",marginBottom:4}}, landingLang==="en"?"Premium Subscription":"الاشتراك المميز")
           , landingLang==="en"
             ? React.createElement('div', null
                 , React.createElement('div', {style:{fontSize:28,fontWeight:900,color:"#F5D76E"}}, "$2 / month")
-                , React.createElement('div', {style:{fontSize:13,color:"#1e40af",marginTop:2}}, "6.52 SAR in Saudi Arabia · Less than a cup of coffee!")
+                , React.createElement('div', {style:{fontSize:13,color:"#dbeafe",marginTop:2}}, "6.52 SAR in Saudi Arabia · Less than a cup of coffee!")
               )
             : React.createElement('div', null
                 , React.createElement('div', {style:{fontSize:28,fontWeight:900,color:"#F5D76E"}}, "6.52 ر.س / شهر")
-                , React.createElement('div', {style:{fontSize:13,color:"#1e40af",marginTop:2}}, "☕ أقل من سعر كوب قهوة!")
+                , React.createElement('div', {style:{fontSize:13,color:"#dbeafe",marginTop:2}}, "☕ أقل من سعر كوب قهوة!")
               )
         )
 
@@ -4129,16 +4130,16 @@ function App() {
           , landingLang==="en" ? "Sign In" : "تسجيل الدخول"
         )
 
-        , React.createElement('div', {style:{display:"flex",gap:16,fontSize:13,color:"#1e40af",marginBottom:16}}
+        , React.createElement('div', {style:{display:"flex",gap:16,fontSize:13,color:"#dbeafe",marginBottom:16}}
           , React.createElement('span', null, "🔒 ", landingLang==="en"?"Secure & Encrypted":"آمن ومشفر")
           , React.createElement('span', null, "✅ ", landingLang==="en"?"Free to start":"مجاني للبدء")
           , React.createElement('span', null, "🌍 60+ ", landingLang==="en"?"countries":"دولة")
         )
 
-        , React.createElement('div', {style:{display:"flex",gap:16,fontSize:13,color:"#1e40af",borderTop:"1px solid rgba(255,255,255,0.1)",paddingTop:12,flexWrap:"wrap",justifyContent:"center"}}
-          , React.createElement('button', {onClick:()=>setPublicPage("terms"), style:{background:"none",border:"none",color:"#1e40af",fontSize:13,cursor:"pointer",fontFamily:"inherit",textDecoration:"underline"}}, landingLang==="en"?"Terms of Service":"شروط الاستخدام")
-          , React.createElement('button', {onClick:()=>setPublicPage("refund"), style:{background:"none",border:"none",color:"#1e40af",fontSize:13,cursor:"pointer",fontFamily:"inherit",textDecoration:"underline"}}, landingLang==="en"?"Refund Policy":"سياسة الاسترداد")
-          , React.createElement('button', {onClick:()=>setPublicPage("privacy"), style:{background:"none",border:"none",color:"#1e40af",fontSize:13,cursor:"pointer",fontFamily:"inherit",textDecoration:"underline"}}, landingLang==="en"?"Privacy Policy":"سياسة الخصوصية")
+        , React.createElement('div', {style:{display:"flex",gap:16,fontSize:13,color:"#dbeafe",borderTop:"1px solid rgba(255,255,255,0.1)",paddingTop:12,flexWrap:"wrap",justifyContent:"center"}}
+          , React.createElement('button', {onClick:()=>setPublicPage("terms"), style:{background:"none",border:"none",color:"#dbeafe",fontSize:13,cursor:"pointer",fontFamily:"inherit",textDecoration:"underline"}}, landingLang==="en"?"Terms of Service":"شروط الاستخدام")
+          , React.createElement('button', {onClick:()=>setPublicPage("refund"), style:{background:"none",border:"none",color:"#dbeafe",fontSize:13,cursor:"pointer",fontFamily:"inherit",textDecoration:"underline"}}, landingLang==="en"?"Refund Policy":"سياسة الاسترداد")
+          , React.createElement('button', {onClick:()=>setPublicPage("privacy"), style:{background:"none",border:"none",color:"#dbeafe",fontSize:13,cursor:"pointer",fontFamily:"inherit",textDecoration:"underline"}}, landingLang==="en"?"Privacy Policy":"سياسة الخصوصية")
         )
       );
     }
