@@ -503,11 +503,53 @@ const watchDarkText = () => {
 };
 
 const AUTH_INPUT = {width:"100%",boxSizing:"border-box",background:"#f8fafc",border:"1px solid #cbd5e1",borderRadius:12,padding:"12px 14px",fontSize:16,color:"#1e3a5f",fontFamily:"inherit"};
+// ══ البقاء مسجّلًا: يختاره المستخدم، والأصل أنه مفعّل ══
+const KEEP = {"ar":["أبقني مسجّلًا على هذا الجهاز","افتح غلة مباشرة بلا بريد ولا كلمة مرور. أوقفه إذا كان الجهاز مشتركًا.","تسجيل الخروج؟","ستحتاج إلى بريدك وكلمة المرور عند الدخول القادم. بياناتك تبقى محفوظة.","نعم، سجّل خروجي","ابقَ مسجّلًا"],
+"en":["Keep me signed in on this device","Open Ghallah straight away, no email or password. Turn it off on a shared device.","Sign out?","You will need your email and password next time. Your data stays saved.","Yes, sign me out","Stay signed in"],
+"it":["Resta connesso su questo dispositivo","Apri Ghallah subito, senza email né password. Disattivalo se il dispositivo è condiviso.","Vuoi uscire?","La prossima volta serviranno email e password. I tuoi dati restano salvati.","Sì, esci","Resta connesso"],
+"es":["Mantener mi sesión en este dispositivo","Abre Ghallah al instante, sin correo ni contraseña. Desactívalo si compartes el dispositivo.","¿Cerrar sesión?","La próxima vez necesitarás tu correo y contraseña. Tus datos siguen guardados.","Sí, cerrar sesión","Seguir conectado"],
+"fr":["Rester connecté sur cet appareil","Ouvrez Ghallah directement, sans e-mail ni mot de passe. Désactivez-le si l'appareil est partagé.","Se déconnecter ?","Il faudra votre e-mail et votre mot de passe la prochaine fois. Vos données restent enregistrées.","Oui, me déconnecter","Rester connecté"],
+"de":["Auf diesem Gerät angemeldet bleiben","Ghallah öffnet sofort, ohne E-Mail und Passwort. Auf gemeinsam genutzten Geräten ausschalten.","Abmelden?","Beim nächsten Mal brauchst du E-Mail und Passwort. Deine Daten bleiben gespeichert.","Ja, abmelden","Angemeldet bleiben"],
+"pt":["Manter-me conectado neste dispositivo","Abra o Ghallah na hora, sem e-mail nem senha. Desative se o dispositivo for compartilhado.","Sair da conta?","Da próxima vez, você vai precisar do e-mail e da senha. Seus dados continuam salvos.","Sim, sair","Continuar conectado"],
+"tr":["Bu cihazda oturumum açık kalsın","Ghallah e-posta ve şifre sormadan açılır. Cihaz ortaksa kapatın.","Çıkış yapılsın mı?","Bir dahaki sefere e-posta ve şifreniz gerekecek. Verileriniz kayıtlı kalır.","Evet, çıkış yap","Oturum açık kalsın"],
+"ru":["Не выходить на этом устройстве","Ghallah откроется сразу, без почты и пароля. Отключите, если устройство общее.","Выйти из аккаунта?","В следующий раз понадобятся почта и пароль. Ваши данные сохранятся.","Да, выйти","Остаться"],
+"hi":["इस डिवाइस पर मुझे साइन इन रखें","Ghallah सीधे खुलेगा, ईमेल या पासवर्ड के बिना। साझा डिवाइस पर इसे बंद रखें।","साइन आउट करें?","अगली बार ईमेल और पासवर्ड चाहिए होगा। आपका डेटा सुरक्षित रहेगा।","हाँ, साइन आउट करें","साइन इन रहें"],
+"bn":["এই ডিভাইসে আমাকে সাইন ইন রাখুন","ইমেইল বা পাসওয়ার্ড ছাড়াই Ghallah সরাসরি খুলবে। ডিভাইসটি অন্যরাও ব্যবহার করলে বন্ধ রাখুন।","সাইন আউট করবেন?","পরের বার ইমেইল ও পাসওয়ার্ড লাগবে। আপনার তথ্য সংরক্ষিত থাকবে।","হ্যাঁ, সাইন আউট","সাইন ইন থাকুন"],
+"ur":["مجھے اس ڈیوائس پر سائن اِن رکھیں","غلہ ای میل اور پاس ورڈ کے بغیر سیدھا کھلے گا۔ مشترکہ ڈیوائس پر اسے بند رکھیں۔","سائن آؤٹ کریں؟","اگلی بار ای میل اور پاس ورڈ درکار ہوگا۔ آپ کا ڈیٹا محفوظ رہے گا۔","ہاں، سائن آؤٹ کریں","سائن اِن رہیں"],
+"id":["Tetap masuk di perangkat ini","Ghallah langsung terbuka tanpa email atau kata sandi. Matikan jika perangkat dipakai bersama.","Keluar dari akun?","Lain kali Anda perlu email dan kata sandi. Data Anda tetap tersimpan.","Ya, keluar","Tetap masuk"],
+"zh":["在此设备上保持登录","直接打开 Ghallah，无需邮箱和密码。多人共用设备时请关闭。","要退出登录吗？","下次需要输入邮箱和密码。你的数据会继续保存。","是，退出登录","保持登录"]};
+const keepOf = (code) => KEEP[baseOf(code)] || KEEP.en;
+const keepOn = () => { try { return localStorage.getItem("hs_keep")!=="0"; } catch(e){ return true; } };
+// local: يبقى الدخول بعد إغلاق التطبيق. session: ينتهي عند إغلاقه
+const applyKeep = async (on) => {
+  await auth.setPersistence(on?"local":"session");
+  try { localStorage.setItem("hs_keep", on?"1":"0"); } catch(e){}
+};
+function KeepBox({lang, on, onChange, disabled, style}) {
+  const k = keepOf(lang);
+  return React.createElement('label', {style:{display:"flex",alignItems:"flex-start",gap:10,cursor:"pointer",background:"#EFF6FF",border:"1px solid #BFDBFE",borderRadius:12,padding:"12px 14px",...style}},
+    React.createElement('input', {type:"checkbox",checked:on,disabled,onChange:e=>onChange(e.target.checked),style:{width:22,height:22,flexShrink:0,marginTop:2,accentColor:"#1D4ED8",cursor:"pointer"}}),
+    React.createElement('span', null,
+      React.createElement('span', {style:{display:"block",fontSize:15,fontWeight:800,color:"#1e3a5f",lineHeight:1.6}}, k[0]),
+      React.createElement('span', {style:{display:"block",fontSize:13,color:"#4b5563",lineHeight:1.7,marginTop:2}}, k[1])));
+}
+function SignOutSheet({lang, onClose, onYes}) {
+  const k = keepOf(lang), [busy, setBusy] = useState(false);
+  const b = {width:"100%",border:"none",borderRadius:14,padding:14,minHeight:48,fontSize:16,fontWeight:800,fontFamily:"inherit",cursor:"pointer"};
+  return React.createElement('div', {className:"overlay", onClick:e=>{ if(e.target===e.currentTarget && !busy) onClose(); }},
+    React.createElement('div', {className:"sheet", role:"dialog","aria-label":k[2], dir:isRtlLang(lang)?"rtl":"ltr"},
+      React.createElement('div', {style:{fontSize:19,fontWeight:800,color:"#1e3a5f",marginBottom:8}}, k[2]),
+      React.createElement('div', {style:{fontSize:15,color:"#4b5563",lineHeight:1.8,marginBottom:18}}, k[3]),
+      React.createElement('button', {onClick:onClose,disabled:busy,style:{...b,background:"#1D4ED8",color:"#ffffff",marginBottom:10}}, k[5]),
+      React.createElement('button', {onClick:()=>{ setBusy(true); onYes(); },disabled:busy,style:{...b,background:"#fef2f2",color:"#b91c1c"}}, busy?"⏳":k[4])));
+}
+
 function AuthScreen({authScreen, setAuthScreen, lang, onLang}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [agree, setAgree] = useState(false);
+  const [keep, setKeep] = useState(keepOn);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
@@ -517,6 +559,7 @@ function AuthScreen({authScreen, setAuthScreen, lang, onLang}) {
     if(!email || !password) { setError(u[40]); return; }
     setLoading(true); setError("");
     try {
+      await applyKeep(keep);
       await auth.signInWithEmailAndPassword(email, password);
     } catch(e) {
       const msgs = {
@@ -539,6 +582,7 @@ function AuthScreen({authScreen, setAuthScreen, lang, onLang}) {
     if(!agree) { setError(u[41]); return; }
     setLoading(true); setError("");
     try {
+      await applyKeep(keep);
       const cred = await auth.createUserWithEmailAndPassword(email, password);
       await cred.user.updateProfile({displayName: name});
     } catch(e) {
@@ -569,7 +613,7 @@ function AuthScreen({authScreen, setAuthScreen, lang, onLang}) {
     style:{minHeight:"100vh",background:"#f7f8fc",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"24px",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif"}
   }
     // تغيير اللغة
-    , React.createElement('button', {onClick:onLang,style:{background:"#ffffff",border:"2px solid #1D4ED8",color:"#1D4ED8",borderRadius:14,padding:"10px 18px",minHeight:44,fontSize:16,fontWeight:800,fontFamily:"inherit",cursor:"pointer",marginBottom:20}}, "🌐 ", LANGUAGES.find(l=>l.code===lang).label, " ▾")
+    , React.createElement('button', {type:"button",onClick:onLang,style:{background:"#ffffff",border:"2px solid #1D4ED8",color:"#1D4ED8",borderRadius:14,padding:"10px 18px",minHeight:44,fontSize:16,fontWeight:800,fontFamily:"inherit",cursor:"pointer",marginBottom:20}}, "🌐 ", LANGUAGES.find(l=>l.code===lang).label, " ▾")
 
     // Logo
     , React.createElement('div', {style:{textAlign:"center",marginBottom:32}}
@@ -579,11 +623,11 @@ function AuthScreen({authScreen, setAuthScreen, lang, onLang}) {
     )
 
     // Card
-    , React.createElement('div', {style:{background:"#ffffff",borderRadius:24,padding:"28px 24px",width:"100%",maxWidth:380,boxSizing:"border-box",boxShadow:"0 8px 32px rgba(0,0,0,0.08)"}}
+    , React.createElement('form', {noValidate:true,onSubmit:e=>{ e.preventDefault(); if(!loading) (authScreen==="login"?handleLogin:authScreen==="register"?handleRegister:handleForgot)(); },style:{background:"#ffffff",borderRadius:24,padding:"28px 24px",width:"100%",maxWidth:380,boxSizing:"border-box",boxShadow:"0 8px 32px rgba(0,0,0,0.08)"}}
 
     // Tabs
     , React.createElement('div', {style:{display:"flex",gap:6,background:"#DBEAFE",borderRadius:14,padding:5,marginBottom:24}}
-      , ["login","register"].map(s=>React.createElement('button', {key:s,
+      , ["login","register"].map(s=>React.createElement('button', {key:s,type:"button",
           onClick:()=>{setAuthScreen(s);setError("");setSuccess("");},
           style:{flex:1,padding:"12px 8px",borderRadius:10,border:"none",cursor:"pointer",fontFamily:"inherit",fontSize:16,fontWeight:800,
             background:authScreen===s?"#1D4ED8":"#ffffff",
@@ -602,13 +646,13 @@ function AuthScreen({authScreen, setAuthScreen, lang, onLang}) {
     // Email
     , React.createElement('div', {style:{marginBottom:14}}
       , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:6}}, u[26])
-      , React.createElement('input', {style:AUTH_INPUT,type:"email",placeholder:"example@email.com",value:email,onChange:e=>setEmail(e.target.value),autoComplete:"email",dir:"ltr"})
+      , React.createElement('input', {style:AUTH_INPUT,type:"email",name:"email",placeholder:"example@email.com",value:email,onChange:e=>setEmail(e.target.value),autoComplete:"username",dir:"ltr"})
     )
 
     // Password
     , authScreen!=="forgot" && React.createElement('div', {style:{marginBottom:8}}
       , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:6}}, u[27])
-      , React.createElement('input', {style:AUTH_INPUT,type:"password",placeholder:u[28],value:password,onChange:e=>setPassword(e.target.value),autoComplete:authScreen==="login"?"current-password":"new-password",dir:"ltr"})
+      , React.createElement('input', {style:AUTH_INPUT,type:"password",name:"password",placeholder:u[28],value:password,onChange:e=>setPassword(e.target.value),autoComplete:authScreen==="login"?"current-password":"new-password",dir:"ltr"})
     )
 
     // تأكيد العمر والموافقة (عند إنشاء الحساب فقط)
@@ -623,8 +667,11 @@ function AuthScreen({authScreen, setAuthScreen, lang, onLang}) {
 
     // Forgot link
     , authScreen==="login" && React.createElement('div', {style:{textAlign:"end",marginBottom:16}}
-      , React.createElement('button', {onClick:()=>{setAuthScreen("forgot");setError("");setSuccess("");},style:{background:"none",border:"none",color:"#1d4ed8",fontSize:13,cursor:"pointer",fontFamily:"inherit"}}, u[29])
+      , React.createElement('button', {type:"button",onClick:()=>{setAuthScreen("forgot");setError("");setSuccess("");},style:{background:"none",border:"none",color:"#1d4ed8",fontSize:13,cursor:"pointer",fontFamily:"inherit"}}, u[29])
     )
+
+    // البقاء مسجّلًا
+    , authScreen!=="forgot" && React.createElement(KeepBox, {lang,on:keep,onChange:setKeep,style:{marginBottom:16}})
 
     // Forgot screen
     , authScreen==="forgot" && React.createElement('div', {style:{marginBottom:16}}
@@ -639,7 +686,7 @@ function AuthScreen({authScreen, setAuthScreen, lang, onLang}) {
 
     // Submit button
     , React.createElement('button', {
-        onClick: authScreen==="login"?handleLogin:authScreen==="register"?handleRegister:handleForgot,
+        type:"submit",
         disabled: loading,
         style:{width:"100%",background:loading?"#9ca3af":"linear-gradient(135deg,#2563EB,#1D4ED8)",border:"none",color:"white",padding:14,borderRadius:14,cursor:loading?"not-allowed":"pointer",fontSize:15,fontWeight:700,fontFamily:"inherit",marginBottom:12}
       }
@@ -652,14 +699,14 @@ function AuthScreen({authScreen, setAuthScreen, lang, onLang}) {
     // دعوة واضحة لإنشاء حساب
     , authScreen==="login" && React.createElement('div', {style:{borderTop:"1px solid #e5e7eb",marginTop:8,paddingTop:16,marginBottom:8,textAlign:"center"}}
       , React.createElement('div', {style:{fontSize:14,color:"#4b5563",marginBottom:10}}, u[33])
-      , React.createElement('button', {onClick:()=>{setAuthScreen("register");setError("");setSuccess("");},
+      , React.createElement('button', {type:"button",onClick:()=>{setAuthScreen("register");setError("");setSuccess("");},
           style:{width:"100%",background:"#ECFDF5",border:"2px solid #047857",color:"#047857",padding:12,borderRadius:14,cursor:"pointer",fontSize:16,fontWeight:800,fontFamily:"inherit"}}
         , u[34])
     )
 
     // Back to login from forgot
-    , authScreen==="forgot" && React.createElement('button', {onClick:()=>{setAuthScreen("login");setError("");setSuccess("");},style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:14,cursor:"pointer",fontFamily:"inherit"}}, back+u[35])
-    , React.createElement('button', {onClick:()=>setAuthScreen("landing"),style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginTop:8}}, back+u[36])
+    , authScreen==="forgot" && React.createElement('button', {type:"button",onClick:()=>{setAuthScreen("login");setError("");setSuccess("");},style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:14,cursor:"pointer",fontFamily:"inherit"}}, back+u[35])
+    , React.createElement('button', {type:"button",onClick:()=>setAuthScreen("landing"),style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginTop:8}}, back+u[36])
     )
   );
 }
@@ -1051,6 +1098,7 @@ function App() {
   const rcBusy = useRef(null);
   const [showTour, setShowTour] = useState(null); // جولة المزايا قبل الدخول
   const [showDelete, setShowDelete] = useState(false);
+  const [askOut, setAskOut] = useState(false);
   const [deletedDone, setDeletedDone] = useState(false);
   const gone = useRef(null); // حساب قيد الحذف: لا يُحفظ ولا يُزامَن
   const landingLang = baseOf(langCode)==="ar" ? "ar" : "en"; // الشروط والخصوصية متوفرة بالعربية والإنجليزية
@@ -1459,7 +1507,7 @@ function App() {
       const restored = first; first = false;
       if(stopSub){ stopSub(); stopSub = null; }           // نوقف متابعة اشتراك الحساب السابق
       const uid = user ? user.uid : null;
-      if(live.current.uid !== uid){ setIsPremium(false); setSubInfo(null); setScreen("home"); setShowMoyasar(false); setShowPremium(false); setShowDelete(false); }
+      if(live.current.uid !== uid){ setIsPremium(false); setSubInfo(null); setScreen("home"); setShowMoyasar(false); setShowPremium(false); setShowDelete(false); setAskOut(false); }
       switchData(uid, restored);
       setAuthUser(user);
       setAuthLoading(false);
@@ -4212,6 +4260,7 @@ function App() {
   const ProfileScreen=()=>{
     const [nameEdit, setNameEdit] = useState(false);
     const [nameVal, setNameVal] = useState(authUser?.displayName || "");
+    const [keep, setKeep] = useState(keepOn), [keepBusy, setKeepBusy] = useState(false);
     const [shownName, setShownName] = useState(authUser?.displayName || "");
     if(!authUser) return React.createElement('div',{style:{textAlign:"center",padding:40,color:"#4b5563"}}, isRTL?"سجّل دخولك لعرض ملفك الشخصي":"Sign in to view your profile");
     const loc = isRTL ? "ar-SA-u-ca-gregory" : "en-GB";
@@ -4273,9 +4322,11 @@ function App() {
               React.createElement('div',{style:{fontSize:14,color:"#4b5563",marginBottom:10}}, isRTL?"أنت على الخطة المجانية":"You are on the free plan"),
               React.createElement('button',{onClick:()=>setShowPremium(true),style:{width:"100%",background:"linear-gradient(135deg,#f59e0b,#d97706)",color:"#fff",border:"none",borderRadius:12,padding:12,cursor:"pointer",fontFamily:"inherit",fontWeight:700}}, isRTL?"⭐ الترقية للمميز":"⭐ Upgrade"))
       ),
+      React.createElement(KeepBox, {lang:langCode,on:keep,disabled:keepBusy,style:{marginBottom:14},onChange:v=>{ setKeepBusy(true);
+        applyKeep(v).then(()=>{ setKeep(v); notify("✅"); }).catch(()=>notify("❌ "+(isRTL?"تعذّر الحفظ":"Could not save"))).then(()=>setKeepBusy(false)); }}),
       React.createElement('button',{onClick:resetPw,style:btn}, "🔑 ", isRTL?"تغيير كلمة المرور":"Change password"),
       React.createElement('div',{style:{fontSize:13,color:"#4b5563",textAlign:"center",margin:"6px 0 14px"}}, isRTL?"عند التواصل مع الدعم أرسل رقم الحساب لنساعدك بسرعة":"Share your Account ID when contacting support"),
-      React.createElement('button',{onClick:()=>{ signOutSafely(); },style:{...btn,color:"#b91c1c",border:"1px solid rgba(239,68,68,0.25)",background:"rgba(239,68,68,0.06)"}}, "🚪 ", isRTL?"تسجيل الخروج":"Sign out"),
+      React.createElement('button',{onClick:()=>setAskOut(true),style:{...btn,color:"#b91c1c",border:"1px solid rgba(239,68,68,0.25)",background:"rgba(239,68,68,0.06)"}}, "🚪 ", isRTL?"تسجيل الخروج":"Sign out"),
       React.createElement('button',{onClick:()=>setShowDelete(true),style:{width:"100%",background:"none",border:"none",color:"#b91c1c",fontSize:14,textDecoration:"underline",padding:12,cursor:"pointer",fontFamily:"inherit"}}, isRTL?"حذف الحساب":"Delete account")
     );
   };
@@ -4526,7 +4577,7 @@ function App() {
             style:{background:darkMode?"rgba(255,255,255,0.1)":"rgba(0,0,0,0.06)",border:"none",borderRadius:10,width:34,height:34,cursor:"pointer",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center"}
           }, darkMode?"☀️":"🌙")
         , authUser && React.createElement('button', {
-            onClick:()=>{ signOutSafely(); },
+            onClick:()=>setAskOut(true),
             style:{background:"rgba(239,68,68,0.1)",border:"1px solid rgba(239,68,68,0.2)",borderRadius:10,padding:"4px 10px",cursor:"pointer",fontSize:13,color:"#b91c1c",fontFamily:"inherit"}
           }, isRTL?"خروج":"Logout")
         , isPremium?React.createElement('span', { style: {fontSize:16},}, "💎"):(
@@ -4953,6 +5004,7 @@ function App() {
       })()
 
     /* MOYASAR PAYMENT MODAL */
+    , askOut && authUser && React.createElement(SignOutSheet, {lang:langCode, onClose:()=>setAskOut(false), onYes:signOutSafely})
     , showDelete && authUser && React.createElement(DeleteAccountSheet, {isRTL, email:authUser.email, sub:isPremium?subInfo:null, onClose:()=>setShowDelete(false), onDelete:deleteAccount})
     , showMoyasar && React.createElement('div', {className:"overlay", onClick:e=>e.target===e.currentTarget&&setShowMoyasar(false)}
       , React.createElement('div', {className:"sheet", dir:"rtl"}
@@ -5049,7 +5101,7 @@ function App() {
           background:"linear-gradient(135deg,#2563EB,#1D4ED8)",
           border:"none", color:"white", fontSize:32,
           boxShadow:"0 6px 28px rgba(59,130,246,0.5)",
-          cursor:"pointer", zIndex:9999,
+          cursor:"pointer", zIndex:90,
           display:"flex", alignItems:"center", justifyContent:"center",
         }
       }, "+")
