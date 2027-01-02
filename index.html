@@ -596,6 +596,86 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
 // رابط النسخة الكاملة المنشورة من الشروط أو الخصوصية
 const fullDoc = (page, isRTL) => React.createElement('a', {href:"/"+page+".html",target:"_blank",rel:"noopener",style:{display:"block",textAlign:"center",background:"#EFF6FF",border:"1px solid #93C5FD",color:"#1D4ED8",borderRadius:14,padding:14,margin:"6px 0 14px",fontSize:15,fontWeight:800,textDecoration:"none"}}, isRTL?"📄 اقرأ النسخة الكاملة":"📄 Read the full version");
 
+// ══ جولة المزايا ══ (خارج App حتى لا تعود للبداية عند تحديث الشاشة)
+// لا تُضَف هنا ميزة إلا إذا كانت تعمل فعلاً. pro = للمشتركين
+const TOUR = [
+  { key:"add", ar:["كم صرفت اليوم؟ قلها بصوتك","قل «قهوة 15» وتكتبها غلة عنك."], en:["How much did you spend? Just say it","Say “coffee 15” and Ghallah fills it in."],
+    list:[["🎙️","تسجيل بالصوت","Voice entry"],["💸","مصروف ودخل","Expenses and income"],["📍","المكان والمتجر","Place and store"],["💳","طريقة الدفع","Payment method"],["🔎","بحث في معاملاتك","Search"],["♻️","استعادة المحذوف","Restore deleted"]] },
+  { key:"see", ar:["اعرف أين ذهب راتبك","ميزانيتك أمامك، ويتغيّر لونها كلما اقتربت من الحد."], en:["See where your money went","Your budget in view. It changes colour as you near the limit."],
+    list:[["🎯","ميزانية شهرية","Monthly budget"],["📊","رسوم بيانية","Charts"],["⚖️","رصيد اليوم والشهر والسنة","Daily to yearly balance"],["📅","تقويم المصروفات","Spending calendar"],["📋","ملخص الفئات","Category summary"]] },
+  { key:"shop", ar:["هل السعر غالي؟ غلة تخبرك","تقارن سعرك بمتوسط ما دفعه الآخرون."], en:["Is that price too high? Ghallah tells you","It compares your price with what others paid."],
+    list:[["🏷️","مقارنة الأسعار","Price comparison"],["🧾","جولة تسوق تجمع السلة","Running basket total"],["🛒","قائمة تسوق بالصوت","Voice shopping list"],["🛍️","سوق غلة للتخفيضات","Deals from the community"],["📣","النشر في السوق","Post in the market",1]] },
+  { key:"org", ar:["النقد والبنك في مكان واحد","كل مبلغ له مكان واضح."], en:["Cash and bank in one place","Every amount has its place."],
+    list:[["👛","حسابات متعددة","Multiple accounts"],["↔️","حوالات وسجلها","Transfers and history"],["💰","الإيرادات","Income sources"],["🏷️","فئات على ذوقك","Your own categories"],["📓","ملاحظات بالصوت","Voice notes"],["🧮","حاسبة","Calculator"]] },
+  { key:"goal", ar:["سيارة؟ سفر؟ حدّد الهدف","وشاهد كم بقي لتصل إليه."], en:["A car? A trip? Set the goal","And see how much is left."],
+    list:[["🎯","أهداف الادخار","Savings goals",1],["📈","مقارنة الأشهر","Month comparison",1],["📄","تقارير PDF وCSV","PDF and CSV reports",1],["♾️","معاملات بلا حد","Unlimited transactions",1],["☁️","نسخة احتياطية بضغطة","One-tap backup",1]] },
+  { key:"you", ar:["بدّل جوالك ولا تخسر شيئًا","سجّل دخولك وتعود بياناتك."], en:["Change your phone, lose nothing","Sign in and your data is back."],
+    list:[["🔄","مزامنة بين أجهزتك","Sync across devices"],["🌍","أكثر من 60 دولة وعملة","60+ countries and currencies"],["🌙","وضع ليلي","Dark mode"],["🔒","حساب خاص بك وحدك","Private to your account"],["🗑️","احذف حسابك متى شئت","Delete your account anytime"]] },
+];
+const TOUR_COUNT = TOUR.reduce((n,c)=>n+c.list.length,0);
+const TOUR_CSS = `
+.tour{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:linear-gradient(165deg,#172f4f 0%,#1D4ED8 120%);color:#fff;font-family:'Noto Sans Arabic','Tajawal','DM Sans',sans-serif}
+.tour button{font-family:inherit;cursor:pointer}
+.tour-top{display:flex;align-items:center;gap:12px;padding:16px 20px 8px;width:100%;max-width:480px;margin:0 auto}
+.tour-bars{flex:1;display:flex;gap:5px}.tour-bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+.tour-bars i.on{background:#F5D76E}
+.tour-skip{background:none;border:none;color:#fff;font-size:15px;font-weight:700;padding:10px 4px;min-height:44px}
+.tour-body{flex:1;overflow-y:auto;width:100%;max-width:480px;margin:0 auto;padding:8px 20px 20px}
+.tour-scene{background:#fff;color:#1e3a5f;border-radius:22px;padding:18px;min-height:172px;display:flex;flex-direction:column;justify-content:center;gap:10px;margin-bottom:22px}
+.tour h2{font-size:25px;font-weight:900;line-height:1.45;margin-bottom:6px;text-wrap:balance}
+.tour p{font-size:16px;line-height:1.7;color:#dbeafe;margin-bottom:18px}
+.tour-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tour-f{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.12);border-radius:14px;padding:11px 12px;font-size:14px;font-weight:700;line-height:1.4}
+.tour-f>span:first-child{font-size:20px;flex-shrink:0}
+.tour-pro{display:inline-block;background:#F5D76E;color:#1a1a2e;font-size:11px;font-weight:900;border-radius:7px;padding:1px 7px;margin-inline-start:5px}
+.tour-nav{display:flex;gap:10px;width:100%;max-width:480px;margin:0 auto;padding:12px 20px 22px}
+.tour-main{flex:1;background:#F5D76E;color:#1a1a2e;border:none;border-radius:16px;padding:16px;font-size:17px;font-weight:900}
+.tour-alt{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:16px 20px;font-size:16px;font-weight:700}
+.tour-main:focus-visible,.tour-alt:focus-visible,.tour-skip:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tour-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;font-weight:700;background:#f1f5f9;border-radius:12px;padding:11px 13px}
+.tour-say{align-self:flex-start;background:#1D4ED8;color:#fff;border-radius:16px 16px 16px 4px;padding:10px 16px;font-size:17px;font-weight:800}
+.tour[dir=rtl] .tour-say{border-radius:16px 16px 4px 16px}
+.tour-track{height:16px;border-radius:8px;background:#e2e8f0;overflow:hidden}.tour-track b{display:block;height:100%;border-radius:8px;width:var(--w);background:var(--c);animation:tgrow 1.1s ease-out both}
+.tour-cols{display:flex;align-items:flex-end;gap:10px;height:74px}.tour-cols b{flex:1;border-radius:7px 7px 0 0;background:#1D4ED8;height:var(--h);animation:tup .8s ease-out both}
+.tour-in{animation:tin .5s ease-out both}
+@keyframes tin{from{opacity:0;transform:translateY(14px)}}@keyframes tgrow{from{width:0}}@keyframes tup{from{height:0}}
+@media (prefers-reduced-motion:reduce){.tour *{animation:none!important}}
+`;
+function FeatureTour({isRTL, ask, last, onDone, onSkip}) {
+  const [i, setI] = useState(ask ? -1 : 0);            // -1 = سؤال البداية، والأخيرة = كل المزايا
+  const L = (a,b) => isRTL?a:b;
+  const body = useRef(null), x0 = useRef(null);
+  const end = TOUR.length, c = TOUR[i];
+  const go = (n) => { setI(Math.max(ask?-1:0, Math.min(end, n))); if(body.current) body.current.scrollTop = 0; };
+  const h = React.createElement;
+  const d = (n) => ({className:"tour-in", style:{animationDelay:(0.25+n*0.45)+"s"}});
+  const row = (n, a, b, color) => h('div', {...d(n), className:"tour-in tour-row"}, h('span', null, a), h('span', {style:{color:color||"#1e3a5f"},dir:"ltr"}, b));
+  const scene = {
+    add: () => [h('div', {key:1,className:"tour-in tour-say",style:{animationDelay:"0.2s"}}, "🎙️ ", L("قهوة 15","Coffee 15")), h(React.Fragment,{key:2}, row(2, L("☕ قهوة","☕ Coffee"), "−15", "#b91c1c")), h(React.Fragment,{key:3}, row(3, L("💼 راتب","💼 Salary"), "+8,000", "#166534"))],
+    see: () => [h('div', {key:1,style:{display:"flex",justifyContent:"space-between",fontSize:15,fontWeight:800}}, h('span',null,L("ميزانية الشهر","This month's budget")), h('span',{style:{color:"#92400e"}},"82%")), h('div', {key:2,className:"tour-track",style:{"--w":"82%","--c":"#f59e0b"}}, h('b')), h('div', {key:3,className:"tour-cols"}, [38,62,45,92,55,74].map((v,n)=>h('b',{key:n,style:{"--h":v+"%",animationDelay:(0.5+n*0.1)+"s",background:v>90?"#f59e0b":"#1D4ED8"}})))],
+    shop: () => [h(React.Fragment,{key:1}, row(0, L("🥛 حليب","🥛 Milk"), "7.50")), h('div', {key:2,...d(1),className:"tour-in tour-row",style:{animationDelay:"0.8s",background:"#fff7ed",color:"#9a3412"}}, h('span',null,L("أغلى من المتوسط","Above average")), h('span',{dir:"ltr"},"+15%")), h('div', {key:3,className:"tour-in tour-row",style:{animationDelay:"1.3s",background:"#1e3a5f",color:"#fff"}}, h('span',null,L("🧾 مجموع السلة","🧾 Basket total")), h('span',null,"64.25"))],
+    org: () => [h(React.Fragment,{key:1}, row(0, L("💵 نقد","💵 Cash"), "650")), h(React.Fragment,{key:2}, row(1, L("🏦 بنك","🏦 Bank"), "4,200")), h('div', {key:3,className:"tour-in",style:{animationDelay:"1.2s",textAlign:"center",fontSize:15,fontWeight:800,color:"#1D4ED8"}}, L("↔️ حوّل بينهما بضغطة","↔️ Move money in a tap"))],
+    goal: () => [h('div', {key:1,style:{display:"flex",justifyContent:"space-between",fontSize:17,fontWeight:800}}, h('span',null,L("✈️ رحلة العائلة","✈️ Family trip")), h('span',{style:{color:"#166534"}},"68%")), h('div', {key:2,className:"tour-track",style:{"--w":"68%","--c":"#059669"}}, h('b')), h('div', {key:3,className:"tour-in",style:{animationDelay:"1s",fontSize:15,color:"#4b5563",fontWeight:700}}, L("بقي 1,600 من 5,000","1,600 left of 5,000"))],
+    you: () => [h('div', {key:1,style:{display:"flex",alignItems:"center",justifyContent:"center",gap:18,fontSize:46}}, h('span',null,"📱"), h('span',{className:"tour-in",style:{fontSize:28,animationDelay:"0.4s"}},"🔄"), h('span',{className:"tour-in",style:{animationDelay:"0.8s"}},"💻")), h('div', {key:2,className:"tour-in",style:{animationDelay:"1.2s",textAlign:"center",fontSize:16,fontWeight:800,color:"#166534"}}, L("✓ بياناتك نفسها على الجهازين","✓ The same data on both"))],
+  };
+  const feat = (f,n) => h('div', {key:n,className:"tour-f"}, h('span',null,f[0]), h('span',null, L(f[1],f[2]), f[3]?h('span',{className:"tour-pro"},"PRO"):null));
+  const swipe = { onTouchStart:e=>{ x0.current=[e.touches[0].clientX,e.touches[0].clientY]; }, onTouchEnd:e=>{ if(!x0.current) return; const dx=e.changedTouches[0].clientX-x0.current[0], dy=e.changedTouches[0].clientY-x0.current[1]; x0.current=null; if(Math.abs(dx)>60 && Math.abs(dx)>2*Math.abs(dy) && i>=0){ const fwd=isRTL?dx>0:dx<0; if(fwd ? i<end : i>0) go(i+(fwd?1:-1)); } } };
+  return h('div', {className:"tour",dir:isRTL?"rtl":"ltr",role:"dialog","aria-label":L("جولة المزايا","Feature tour")}, h('style',null,TOUR_CSS),
+    i>=0 && h('div', {className:"tour-top"}, h('div', {className:"tour-bars"}, TOUR.concat(0).map((_,n)=>h('i',{key:n,className:n<=i?"on":""}))), h('button', {className:"tour-skip",onClick:onSkip}, L("تخطي","Skip"))),
+    h('div', {className:"tour-body",ref:body,key:i,...swipe},
+      i===-1 ? h('div', {style:{minHeight:"100%",display:"flex",flexDirection:"column",justifyContent:"center",textAlign:"center",padding:"20px 0"}},
+          h('div',{className:"tour-in",style:{fontSize:76}},"🌾"),
+          h('h2',null,L("أهلًا بك في غلة","Welcome to Ghallah")),
+          h('p',{style:{marginBottom:0}},L(`فيها ${TOUR_COUNT} ميزة تساعدك على مالك. تحب تشوفها في دقيقة؟`,`${TOUR_COUNT} features to help with your money. Want to see them in a minute?`)))
+      : i===end ? h('div',null,
+          h('h2',null,L("هذه غلة كلها","That is all of Ghallah")),
+          h('p',null,L("المزايا التي عليها PRO للمشتركين، والباقي مجاني حتى 30 معاملة في الشهر.","PRO features need a subscription. The rest is free, up to 30 transactions a month.")),
+          h('div',{className:"tour-list"}, TOUR.flatMap(c=>c.list).map(feat)))
+      : h('div',null, h('div',{className:"tour-scene","aria-hidden":"true"}, scene[c.key]()), h('h2',null,L(c.ar[0],c.en[0])), h('p',null,L(c.ar[1],c.en[1])), h('div',{className:"tour-list"}, c.list.map(feat)))),
+    i===-1 ? h('div',{className:"tour-nav",style:{flexDirection:"column"}}, h('button',{className:"tour-main",onClick:()=>go(0)},L("شاهد المزايا","Show me")), h('button',{className:"tour-alt",onClick:onSkip},L("تخطي وابدأ الآن","Skip and start")))
+    : h('div',{className:"tour-nav"}, i>0 && h('button',{className:"tour-alt",onClick:()=>go(i-1)},L("السابق","Back")), h('button',{className:"tour-main",onClick:()=>i===end?onDone():go(i+1)}, i===end?last:i===end-1?L("كل المزايا","All features"):L("التالي","Next"))));
+}
+
 // ══ حذف الحساب ══ (خارج App حتى لا يفقد ما كُتب فيه عند تحديث الشاشة)
 function DeleteAccountSheet({isRTL, email, sub, onClose, onDelete}) {
   const [pw, setPw] = useState("");
@@ -710,7 +790,6 @@ function App() {
   const [deleted, setDeleted] = useState([]);
   const [showOnboarding, setShowOnboarding] = useState(()=>!localStorage.getItem("hs_onboarded"));
   const [showLangFirst, setShowLangFirst] = useState(()=>!localStorage.getItem("hs_lang_set"));
-  const [onboardStep, setOnboardStep] = useState(0);
   const [activeTab, setActiveTab] = useState("month");
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [customDateFrom, setCustomDateFrom] = useState("");
@@ -733,6 +812,7 @@ function App() {
   const [showMoyasar, setShowMoyasar] = useState(false);
   const [moyasarPlan, setMoyasarPlan] = useState("monthly");
   const [publicPage, setPublicPage] = useState(null);
+  const [showTour, setShowTour] = useState(false); // جولة المزايا قبل الدخول
   const [showDelete, setShowDelete] = useState(false);
   const [deletedDone, setDeletedDone] = useState(false);
   const gone = useRef(null); // حساب قيد الحذف: لا يُحفظ ولا يُزامَن
@@ -744,7 +824,6 @@ function App() {
   const FREE_MONTHLY_LIMIT = 30;
   const [inputMode, setInputMode] = useState("manual");
   const [isListening, setIsListening] = useState(false);
-  const [isCapturing, setIsCapturing] = useState(false);
   const [budget, setBudget] = useState(3000);
   const [goals, setGoals] = useState([]);
   const [customCats, setCustomCats] = useState(null);
@@ -756,8 +835,6 @@ function App() {
   const [calcExpr, setCalcExpr] = useState("");
   const [newNote, setNewNote] = useState("");
   const [calDate, setCalDate] = useState(new Date());
-  const videoRef = useRef(null);
-  const streamRef = useRef(null);
 
   const isRTL = publicPage ? landingLang !== "en" : langInfo.dir === "rtl"; // صفحات ما قبل الدخول تتبع لغة الواجهة الأولى
   const isSAR = langInfo.currencyCode === "SAR"; // الدفع عبر ميسر بالريال
@@ -805,21 +882,6 @@ function App() {
     const i=expenses.filter(e=>e.account===acc&&e.type==="income").reduce((s,e)=>s+e.amount,0);
     const x=expenses.filter(e=>e.account===acc&&e.type==="expense").reduce((s,e)=>s+e.amount,0);
     return i-x;
-  };
-
-  const startCamera = async () => {
-    setInputMode("camera"); setIsCapturing(true);
-    try {
-      const s=await navigator.mediaDevices.getUserMedia({video:true});
-      streamRef.current=s;
-      if(videoRef.current) videoRef.current.srcObject=s;
-      setTimeout(()=>{
-        if(streamRef.current) streamRef.current.getTracks().forEach(t=>t.stop());
-        setIsCapturing(false); setInputMode("manual");
-        setNewExp(p=>({...p,name:"مشروب طاقة",amount:"8"}));
-        notify("📷 "+t.capturing.replace("...",""));
-      },3000);
-    } catch (e2) { setIsCapturing(false); setInputMode("manual"); notify("⚠️"); }
   };
 
   // ── SMART VOICE PARSER ────────────────────────────────────
@@ -1201,7 +1263,7 @@ function App() {
     }
   },[isPremium]);
 
-  const finishOnboarding=()=>{ localStorage.setItem("hs_onboarded","1"); setShowOnboarding(false); setOnboardStep(0); };
+  const finishOnboarding=()=>{ localStorage.setItem("hs_onboarded","1"); setShowOnboarding(false); };
 
   const getMonthlyCount = () => {
     const now = new Date();
@@ -2173,17 +2235,6 @@ function App() {
       r.start();
     };
 
-    const startCamera = () => {
-      const input = document.createElement("input");
-      input.type = "file"; input.accept = "image/*"; input.capture = "environment";
-      input.onchange = e => {
-        const file = e.target.files[0];
-        if(!file) return;
-        notify(isRTL?"📷 تم التقاط الصورة — أضف العنصر يدوياً":"📷 Photo taken — add item manually");
-      };
-      input.click();
-    };
-
     const pending = shopItems.filter(i => !i.done);
     const done = shopItems.filter(i => i.done);
 
@@ -2203,9 +2254,6 @@ function App() {
       , React.createElement('div', {style:{display:"flex",gap:8,marginBottom:16}}
         , React.createElement('button', {onClick:startVoice, style:{flex:1,background:isListening?"rgba(239,68,68,0.15)":"rgba(16,185,129,0.1)",border:`1px solid ${isListening?"rgba(239,68,68,0.3)":"rgba(16,185,129,0.3)"}`,borderRadius:12,padding:"10px",cursor:"pointer",fontFamily:"inherit",fontSize:14,color:isListening?"#b91c1c":"#059669",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}
           , isListening?"⏹️":"🎤", " ", isRTL?(isListening?"إيقاف":"صوت"):(isListening?"Stop":"Voice")
-        )
-        , React.createElement('button', {onClick:startCamera, style:{flex:1,background:"rgba(139,92,246,0.1)",border:"1px solid rgba(139,92,246,0.3)",borderRadius:12,padding:"10px",cursor:"pointer",fontFamily:"inherit",fontSize:14,color:"#7C3AED",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}
-          , "📷 ", isRTL?"صورة":"Photo"
         )
       )
 
@@ -2712,8 +2760,8 @@ function App() {
 
       , !isPremium&&React.createElement('button', { onClick: ()=>setShowPremium(true), style: {width:"100%",background:"linear-gradient(135deg,#f59e0b,#d97706)",border:"none",color:"#1a0a00",padding:14,borderRadius:14,cursor:"pointer",fontSize:14,fontWeight:700,fontFamily:"inherit",marginBottom:10},}, "💎 " , t.upgrade)
 
-      , React.createElement('button', { onClick: ()=>{ localStorage.removeItem("hs_onboarded"); localStorage.removeItem("hs_lang_set"); setOnboardStep(0); setShowOnboarding(true); setShowLangFirst(true); }, style: {width:"100%",background:"#EFF6FF",border:"1px solid #DBEAFE",color:"#1D4ED8",padding:14,borderRadius:14,cursor:"pointer",fontSize:14,fontWeight:600,fontFamily:"inherit",marginBottom:10},}, "📖 "
-         , isRTL?"إعادة عرض دليل الاستخدام":"Replay User Guide"
+      , React.createElement('button', { onClick: ()=>{ setShowOnboarding(true); }, style: {width:"100%",background:"#EFF6FF",border:"1px solid #DBEAFE",color:"#1D4ED8",padding:14,borderRadius:14,cursor:"pointer",fontSize:14,fontWeight:600,fontFamily:"inherit",marginBottom:10},}, "📖 "
+         , isRTL?"جولة في مزايا غلة":"Tour the features"
       )
 
       , React.createElement('div', {style:{marginTop:8}}
@@ -2762,7 +2810,7 @@ function App() {
     const faqs = [
       {
         q: isRTL?"كيف أضيف معاملة جديدة؟":"How to add a transaction?",
-        a: isRTL?"اضغط على زر + في الشاشة الرئيسية أو استخدم الكاميرا أو الصوت":"Tap the + button on the home screen or use camera/voice input"
+        a: isRTL?"اضغط على زر + في الشاشة الرئيسية أو سجّلها بالصوت":"Tap the + button on the home screen or record it by voice"
       },
       {
         q: isRTL?"كيف أحدد ميزانيتي الشهرية؟":"How to set a monthly budget?",
@@ -3932,16 +3980,6 @@ function App() {
 
   const screenMap={home:React.createElement(HomeScreen, null),profile:React.createElement(ProfileScreen, null),referral:React.createElement(ReferralScreen, null),charts:React.createElement(ChartsScreen, null),revenue:React.createElement(RevenueScreen, null),transfersLog:React.createElement(TransfersLogScreen, null),summary:React.createElement(SummaryScreen, null),accountsSummary:React.createElement(AccountsSummaryScreen, null),accounts:React.createElement(AccountsSummaryScreen, null),allTransactions:React.createElement(AllTransactionsScreen, null),transfer:React.createElement(TransferScreen, null),allReport:isPremium?React.createElement(AllReportScreen, null):React.createElement(LockedScreen, null),changeTo:isPremium?React.createElement(AllReportScreen, null):React.createElement(LockedScreen, null),noteBook:React.createElement(NoteBookScreen, null),shoppingList:React.createElement(ShoppingListScreen, null),shoppingTrip:React.createElement(ShoppingTripScreen, null),calendar:React.createElement(CalendarScreen, null),cashCalc:React.createElement(CashCalcScreen, null),backup:isPremium?React.createElement(BackupScreen, null):React.createElement(LockedScreen, null),settings:React.createElement(SettingsScreen, null),deletedTrans:React.createElement(DeletedTransScreen, null),help:React.createElement(HelpScreen, null),savingsGoals:isPremium?React.createElement(SavingsGoalsScreen, null):React.createElement(LockedScreen, null),terms:React.createElement(TermsScreen, null),refund:React.createElement(RefundScreen, null),privacy:React.createElement(PrivacyScreen, null),customCats:React.createElement(CustomCatsScreen, null)};
 
-  // ─── ONBOARDING STEPS ───
-  const STEPS = [
-    { icon:"👋", title: isRTL?"أهلاً في غلة!":"Welcome to Ghallah!", desc: isRTL?"تطبيقك الذكي لتتبع المصاريف والدخل بسهولة تامة":"Your smart app to track expenses and income easily", color:"#1d4ed8" },
-    { icon:"➕", title: isRTL?"أضف معاملة":"Add a Transaction", desc: isRTL?"اضغط زر «إضافة معاملة» في أعلى الشاشة لتسجيل أي مصروف أو دخل فوراً":"Tap «Add Transaction» at the top to record any expense or income instantly", color:"#166534" },
-    { icon:"📊", title: isRTL?"تتبع رصيدك":"Track Your Balance", desc: isRTL?"بطاقة الرصيد تعرض إجمالي دخلك ومصروفك لليوم أو الأسبوع أو الشهر أو السنة":"The balance card shows total income & expenses by day, week, month, or year", color:"#92400e" },
-    { icon:"☰", title: isRTL?"القائمة الجانبية":"Side Menu", desc: isRTL?"اضغط أيقونة القائمة ☰ في أعلى اليمين للوصول لكل الأقسام: الرسوم البيانية، التقارير، الحاسبة، الملاحظات وأكثر":"Tap ☰ top-right to access all sections: Charts, Reports, Calculator, Notes & more", color:"#8B5CF6" },
-    { icon:"💰", title: isRTL?"الميزانية الشهرية":"Monthly Budget", desc: isRTL?"حدد ميزانيتك الشهرية من الإعدادات وسيتابع التطبيق تلقائياً كم أنفقت وكم تبقى لك":"Set your monthly budget in Settings — the app automatically tracks how much you've spent", color:"#b91c1c" },
-    { icon:"✅", title: isRTL?"كل شيء جاهز!":"You're All Set!", desc: isRTL?"بياناتك تُحفظ تلقائياً حتى بدون إنترنت. ابدأ الآن بتسجيل أول معاملة!":"Your data saves automatically even offline. Start by recording your first transaction!", color:"#1d4ed8" },
-  ];
-
   if (deletedDone && !authUser) {
     return React.createElement('div', {dir:isRTL?"rtl":"ltr",style:{minHeight:"100vh",background:"#f7f8fc",display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",gap:14,padding:24,textAlign:"center",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif"}}
       , React.createElement('div', {style:{fontSize:20,fontWeight:800,color:"#1e3a5f"}}, isRTL?"تم حذف حسابك وبياناتك":"Your account and data are deleted")
@@ -4077,6 +4115,12 @@ function App() {
       );
     };
 
+    if (authScreen === "landing" && showTour) {
+      const seen = () => { localStorage.setItem("hs_onboarded","1"); setShowOnboarding(false); setShowTour(false); };
+      const ar = landingLang !== "en";
+      return React.createElement(FeatureTour, {isRTL:ar, last:ar?"أنشئ حسابك المجاني":"Create my free account", onSkip:seen, onDone:()=>{ seen(); setAuthScreen("register"); }});
+    }
+
     if (authScreen === "landing") {
       return React.createElement('div', {dir:landingLang==="en"?"ltr":"rtl",style:{minHeight:"100vh",background:"linear-gradient(160deg,#1e3a5f 0%,#1D4ED8 100%)",display:"flex",flexDirection:"column",alignItems:"center",padding:"32px 24px",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif"}}
         , React.createElement('div', {style:{textAlign:"center",marginBottom:24}}
@@ -4108,6 +4152,10 @@ function App() {
             , React.createElement('span', {style:{fontSize:22}}, f.icon)
             , React.createElement('span', {style:{fontSize:13,color:"white",fontWeight:600}}, landingLang==="en"?f.en:f.ar)
           ))
+        )
+
+        , React.createElement('button', {onClick:()=>setShowTour(true), style:{width:"100%",maxWidth:400,background:"rgba(255,255,255,0.14)",border:"2px solid #F5D76E",color:"#ffffff",padding:14,borderRadius:16,cursor:"pointer",fontSize:16,fontWeight:800,fontFamily:"inherit",marginBottom:20}}
+          , landingLang==="en" ? `See all ${TOUR_COUNT} features` : `شاهد كل المزايا (${TOUR_COUNT})`
         )
 
         , !IN_PLAY && React.createElement('div', {style:{background:"rgba(255,255,255,0.15)",borderRadius:18,padding:"16px 24px",marginBottom:24,width:"100%",maxWidth:400,textAlign:"center"}}
@@ -4201,39 +4249,7 @@ function App() {
     );
   }
 
-  if (showOnboarding) {
-    const step = STEPS[onboardStep];
-    const isLast = onboardStep === STEPS.length - 1;
-    return (
-      React.createElement('div', { dir: isRTL?"rtl":"ltr", style: {minHeight:"100vh",background:"#f7f8fc",fontFamily:isRTL?"'Noto Sans Arabic','Tajawal',sans-serif":"'DM Sans',sans-serif",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"24px"},}
-        /* Progress dots */
-        , React.createElement('div', { style: {display:"flex",gap:8,marginBottom:40},}
-          , STEPS.map((_,i)=>(
-            React.createElement('div', { key: i, style: {width:i===onboardStep?24:8,height:8,borderRadius:4,background:i===onboardStep?step.color:"#e2e8f0",transition:"all 0.3s"},})
-          ))
-        )
-        /* Card */
-        , React.createElement('div', { style: {background:"#fff",borderRadius:28,padding:"40px 32px",maxWidth:360,width:"100%",textAlign:"center",boxShadow:"0 8px 32px rgba(0,0,0,0.08)"},}
-          , React.createElement('div', { style: {fontSize:72,marginBottom:20,lineHeight:1},}, step.icon)
-          , React.createElement('div', { style: {fontSize:22,fontWeight:900,color:"#1a1a2e",marginBottom:12},}, step.title)
-          , React.createElement('div', { style: {fontSize:15,color:"#4b5563",lineHeight:1.7,marginBottom:32},}, step.desc)
-          , React.createElement('button', { onClick: ()=>isLast?finishOnboarding():setOnboardStep(s=>s+1),
-            style: {width:"100%",background:step.color,border:"none",color:"white",padding:"16px",borderRadius:16,cursor:"pointer",fontSize:16,fontWeight:700,fontFamily:"inherit",marginBottom:12},}
-            , isLast?(isRTL?"ابدأ الآن 🚀":"Start Now 🚀"):(isRTL?"التالي ←":"Next →")
-          )
-          , onboardStep > 0 && (
-            React.createElement('button', { onClick: ()=>setOnboardStep(s=>s-1), style: {background:"none",border:"none",color:"#4b5563",fontSize:14,cursor:"pointer",fontFamily:"inherit"},}
-              , isRTL?"← السابق":"← Back"
-            )
-          )
-        )
-        /* Skip */
-        , React.createElement('button', { onClick: finishOnboarding, style: {marginTop:24,background:"none",border:"none",color:"#4b5563",fontSize:14,cursor:"pointer",fontFamily:"inherit"},}
-          , isRTL?"تخطي":"Skip"
-        )
-      )
-    );
-  }
+  if (showOnboarding) return React.createElement(FeatureTour, {isRTL, ask:true, last:isRTL?"سجّل أول معاملة":"Record my first transaction", onSkip:finishOnboarding, onDone:()=>{ finishOnboarding(); setScreen("home"); setShowAdd(true); }});
 
   return (
     React.createElement('div', { dir: isRTL?"rtl":"ltr", style: {minHeight:"100vh",background:darkMode?"#0f172a":"#f7f8fc",fontFamily:isRTL?"'Noto Sans Arabic','Tajawal',sans-serif":"'DM Sans',sans-serif",color:darkMode?"#f1f5f9":"#1a1a2e",position:"relative",overflow:"hidden"},}
@@ -4354,10 +4370,8 @@ function App() {
             )
             , React.createElement('div', { style: {display:"flex",gap:8,marginBottom:16},}
               , React.createElement('button', { className: `modeBtn ${inputMode==="manual"?"mA":"mI"}`, onClick: ()=>setInputMode("manual"),}, React.createElement('span', { style: {fontSize:20},}, "⌨️"), React.createElement('span', { className: "ml",}, t.manual))
-              , React.createElement('button', { className: `modeBtn ${isCapturing?"mA":"mI"}`, onClick: startCamera,}, React.createElement('span', { style: {fontSize:20},}, "📷"), React.createElement('span', { className: "ml",}, t.camera))
               , React.createElement('button', { className: `modeBtn ${isListening?"mA":"mI"}`, onClick: startVoice,}, React.createElement('span', { style: {fontSize:20},}, "🎙️"), React.createElement('span', { className: "ml",}, t.voice))
             )
-            , isCapturing&&(React.createElement('div', { style: {marginBottom:14,borderRadius:14,overflow:"hidden",position:"relative",background:"#000",height:150},}, React.createElement('video', { ref: videoRef, autoPlay: true, playsInline: true, muted: true, style: {width:"100%",height:"100%",objectFit:"cover"},}), React.createElement('div', { className: "pulse", style: {position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,0.5)"},}, React.createElement('span', { style: {color:"#1D4ED8",fontWeight:600},}, "📷 " , t.capturing))))
             , isListening&&(React.createElement('div', { style: {marginBottom:14,padding:18,textAlign:"center",background:"rgba(59,130,246,0.1)",borderRadius:14,border:"1px solid rgba(59,130,246,0.3)"},}, React.createElement('div', { style: {fontSize:28,marginBottom:6}, className: "pulse",}, "🎙️"), React.createElement('div', { style: {color:"#1D4ED8",fontWeight:600,fontSize:14},}, t.listening)))
             , React.createElement('div', { style: {display:"flex",flexDirection:"column",gap:10},}
               , React.createElement('input', { className: "inp", placeholder: t.itemName, defaultValue: newExp.name, onBlur: e=>setNewExp(p=>({...p,name:e.target.value})), onChange: e=>setNewExp(p=>({...p,name:e.target.value})), autoComplete:"off"})
@@ -4601,12 +4615,12 @@ function App() {
 
             /* Features */
             , [
-              {icon:"📄",ar:"تقارير شاملة",           en:"Full Reports"},
-              {icon:"🛍️",ar:"سوق غلة — شارك التخفيضات والتجارب", en:"Ghallah Market — Share deals & tips"},
-              {icon:"🤖",ar:"تعرف ذكي بالكاميرا",     en:"AI Camera Recognition"},
-              {icon:"☁️",ar:"نسخ احتياطي سحابي",      en:"Cloud Backup"},
-              {icon:"📊",ar:"تحليلات متقدمة",          en:"Advanced Analytics"},
-              {icon:"🔄",ar:"مزامنة متعددة الأجهزة",  en:"Multi-device Sync"},
+              {icon:"♾️",ar:"معاملات بلا حد شهري",     en:"Unlimited transactions"},
+              {icon:"🎯",ar:"أهداف الادخار",           en:"Savings goals"},
+              {icon:"📈",ar:"مقارنة الأشهر",           en:"Month comparison"},
+              {icon:"📄",ar:"تقارير PDF وCSV",         en:"PDF and CSV reports"},
+              {icon:"🛍️",ar:"النشر في سوق غلة",        en:"Post in the Ghallah Market"},
+              {icon:"☁️",ar:"نسخة احتياطية بضغطة",     en:"One-tap cloud backup"},
             ].map((f,i)=>(
               React.createElement('div', { key: i, style: {display:"flex",gap:12,alignItems:"center",padding:"9px 0",borderBottom:"1px solid rgba(255,255,255,0.05)"},}
                 , React.createElement('span', { style: {fontSize:18},}, f.icon)
