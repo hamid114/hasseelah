@@ -108,6 +108,11 @@ const LANGUAGES = [
   // ── أمريكا الشمالية ──
   { code:"en_us", label:"English",       flag:"🇺🇸", dir:"ltr", currency:"$",    currencyCode:"USD", country:"United States",  region:"namerica" },
   { code:"en_ca", label:"English",       flag:"🇨🇦", dir:"ltr", currency:"CA$",  currencyCode:"CAD", country:"Canada",         region:"namerica" },
+  // ── الإنجليزية في آسيا والخليج ──
+  { code:"en_sg", label:"English",       flag:"🇸🇬", dir:"ltr", currency:"S$",   currencyCode:"SGD", country:"Singapore",      region:"asia" },
+  { code:"en_in", label:"English",       flag:"🇮🇳", dir:"ltr", currency:"₹",    currencyCode:"INR", country:"India",          region:"asia" },
+  { code:"en_sa", label:"English",       flag:"🇸🇦", dir:"ltr", currency:"SAR",  currencyCode:"SAR", country:"Saudi Arabia",   region:"gulf" },
+  { code:"en_ae", label:"English",       flag:"🇦🇪", dir:"ltr", currency:"AED",  currencyCode:"AED", country:"UAE",            region:"gulf" },
   // ── أوقيانوسيا ──
   { code:"en_au", label:"English",       flag:"🇦🇺", dir:"ltr", currency:"A$",   currencyCode:"AUD", country:"Australia",      region:"oceania" },
 ];
@@ -199,7 +204,68 @@ const T = {
 };
 
 // Fallback to English for missing langs
-["yo","so","am","si","sw","de","es","it","nl","pl","ro","ru","zh_tw","zh_hk","zh_mo","ar_jo","ar_iq","ar_lb","ar_sy","ar_sd","ar_ly","ar_tn","ar_dz","ar_ye","ar_om","ar_bh","ar_td","ar_km","fr_ci","fr_cm","en_gh","fr_ma_dz","pt_br","es_mx","es_co","es_ar","es_cl","es_pe","th","vi","ko","ja","ar_ae","ar_kw","ar_qa","ar_eg","ar_ma","fr_sn","en_za","en_us","en_ca","en_au"].forEach(l => { T[l] = l.startsWith("ar")?{...T.ar,flag:_optionalChain([LANGUAGES,'access',_2a=>_2a.find,'call',_3a=>_3a(x=>x.code===l),'optionalAccess',_4a=>_4a.flag])||"🌍"}:{...T.en, appName:"SpendWise", flag: _optionalChain([LANGUAGES, 'access', _2 => _2.find, 'call', _3 => _3(x=>x.code===l), 'optionalAccess', _4 => _4.flag]) }; });
+["yo","so","am","si","sw","de","es","it","nl","pl","ro","ru","zh_tw","zh_hk","zh_mo","ar_jo","ar_iq","ar_lb","ar_sy","ar_sd","ar_ly","ar_tn","ar_dz","ar_ye","ar_om","ar_bh","ar_td","ar_km","fr_ci","fr_cm","en_gh","fr_ma_dz","pt_br","es_mx","es_co","es_ar","es_cl","es_pe","th","vi","ko","ja","ar_ae","ar_kw","ar_qa","ar_eg","ar_ma","fr_sn","en_za","en_us","en_ca","en_au"].forEach(l => { T[l] = l.startsWith("ar")?{...T.ar,flag:_optionalChain([LANGUAGES,'access',_2a=>_2a.find,'call',_3a=>_3a(x=>x.code===l),'optionalAccess',_4a=>_4a.flag])||"🌍"}:{...T.en, appName:"Ghallah", flag: _optionalChain([LANGUAGES, 'access', _2 => _2.find, 'call', _3 => _3(x=>x.code===l), 'optionalAccess', _4 => _4.flag]) }; });
+
+// ══ اللغات ══
+const baseOf = (code) => code.split("_")[0];
+// لغات أُضيفت ترجمة واجهتها، ثم تأخذ كل دولة ترجمة لغتها (es_mx ← es)
+Object.entries({"it": {"tagline": "Tieni d'occhio le tue spese", "charts": "Grafici", "revenue": "Entrate", "transfersLog": "Storico trasferimenti", "referral": "Condividi Ghallah 📤", "addExpense": "Aggiungi operazione", "today": "Oggi", "week": "Settimana", "month": "Mese", "year": "Anno", "totalSpent": "Spese", "income": "Entrate", "balance": "Saldo", "expenses": "Operazioni", "voice": "Voce", "manual": "Manuale", "itemName": "Articolo / Descrizione", "price": "Importo", "location": "Luogo", "category": "Categoria", "save": "Salva", "cancel": "Annulla", "summary": "Riepilogo", "accountsSummary": "Riepilogo conti", "allTransactions": "Tutte le operazioni", "transfer": "Trasferimento", "allReport": "Report completo", "changeTo": "Confronta", "noteBook": "Blocco note", "shoppingList": "Lista della spesa", "shoppingTrip": "Giro di spesa", "calendar": "Calendario", "cashCalc": "Calcolatrice", "backup": "Backup", "settings": "Impostazioni", "deletedTrans": "Operazioni eliminate", "help": "Aiuto", "premium": "Premium", "upgrade": "Passa a Premium", "language": "Lingua e Paese", "budget": "Budget", "setBudget": "Imposta budget", "remaining": "Rimanente", "over": "Oltre il budget", "delete": "Elimina", "listening": "In ascolto...", "previousPrice": "Precedente", "noExpenses": "Nessuna operazione", "premium_locked": "🔒 Funzione Premium", "addNote": "Aggiungi nota", "transferFrom": "Dal conto", "transferTo": "Al conto", "amount": "Importo", "confirm": "Conferma", "cash": "Contanti", "bank": "Banca", "wallet": "Portafoglio", "expense": "Spesa", "incomeLabel": "Entrata", "greeting_morning": "Buongiorno", "greeting_afternoon": "Buon pomeriggio", "greeting_evening": "Buonasera", "cheaper": "Più economico", "expensive": "Più caro", "profile": "Il mio profilo", "savingsGoals": "Obiettivi di risparmio", "customCats": "Categorie personali", "terms": "Termini di servizio", "refund": "Politica di rimborso", "privacy": "Informativa sulla privacy", "restore": "Ripristina", "selectLang": "Scegli lingua e valuta", "accounts": "Conti", "changeCurrency": "Cambia valuta", "categories": ["🍔 Cibo", "🚗 Trasporti", "👕 Abbigliamento", "🎬 Svago", "💊 Salute", "📚 Istruzione", "🏠 Casa", "💡 Bollette", "📦 Altro"]}, "es": {"tagline": "Controla tus gastos", "charts": "Gráficos", "revenue": "Ingresos", "transfersLog": "Historial de transferencias", "referral": "Compartir Ghallah 📤", "addExpense": "Añadir movimiento", "today": "Hoy", "week": "Semana", "month": "Mes", "year": "Año", "totalSpent": "Gastos", "income": "Ingresos", "balance": "Saldo", "expenses": "Movimientos", "voice": "Voz", "manual": "Manual", "itemName": "Artículo / Descripción", "price": "Importe", "location": "Lugar", "category": "Categoría", "save": "Guardar", "cancel": "Cancelar", "summary": "Resumen", "accountsSummary": "Resumen de cuentas", "allTransactions": "Todos los movimientos", "transfer": "Transferencia", "allReport": "Informe completo", "changeTo": "Comparar", "noteBook": "Libreta", "shoppingList": "Lista de compras", "shoppingTrip": "Ronda de compras", "calendar": "Calendario", "cashCalc": "Calculadora", "backup": "Copia de seguridad", "settings": "Ajustes", "deletedTrans": "Movimientos eliminados", "help": "Ayuda", "premium": "Premium", "upgrade": "Hazte Premium", "language": "Idioma y país", "budget": "Presupuesto", "setBudget": "Fijar presupuesto", "remaining": "Restante", "over": "Presupuesto superado", "delete": "Eliminar", "listening": "Escuchando...", "previousPrice": "Anterior", "noExpenses": "Sin movimientos todavía", "premium_locked": "🔒 Función Premium", "addNote": "Añadir nota", "transferFrom": "De la cuenta", "transferTo": "A la cuenta", "amount": "Importe", "confirm": "Confirmar", "cash": "Efectivo", "bank": "Banco", "wallet": "Cartera", "expense": "Gasto", "incomeLabel": "Ingreso", "greeting_morning": "Buenos días", "greeting_afternoon": "Buenas tardes", "greeting_evening": "Buenas noches", "cheaper": "Más barato", "expensive": "Más caro", "profile": "Mi perfil", "savingsGoals": "Metas de ahorro", "customCats": "Categorías propias", "terms": "Términos de servicio", "refund": "Política de reembolso", "privacy": "Política de privacidad", "restore": "Restaurar", "selectLang": "Elige idioma y moneda", "accounts": "Cuentas", "changeCurrency": "Cambiar moneda", "categories": ["🍔 Comida", "🚗 Transporte", "👕 Ropa", "🎬 Ocio", "💊 Salud", "📚 Educación", "🏠 Vivienda", "💡 Facturas", "📦 Otros"]}, "de": {"tagline": "Behalte deine Ausgaben im Blick", "charts": "Diagramme", "revenue": "Einnahmen", "transfersLog": "Umbuchungsverlauf", "referral": "Ghallah teilen 📤", "addExpense": "Buchung hinzufügen", "today": "Heute", "week": "Woche", "month": "Monat", "year": "Jahr", "totalSpent": "Ausgaben", "income": "Einnahmen", "balance": "Saldo", "expenses": "Buchungen", "voice": "Sprache", "manual": "Manuell", "itemName": "Artikel / Beschreibung", "price": "Betrag", "location": "Ort", "category": "Kategorie", "save": "Speichern", "cancel": "Abbrechen", "summary": "Übersicht", "accountsSummary": "Kontenübersicht", "allTransactions": "Alle Buchungen", "transfer": "Umbuchung", "allReport": "Gesamtbericht", "changeTo": "Vergleichen", "noteBook": "Notizbuch", "shoppingList": "Einkaufsliste", "shoppingTrip": "Einkaufstour", "calendar": "Kalender", "cashCalc": "Rechner", "backup": "Backup", "settings": "Einstellungen", "deletedTrans": "Gelöschte Buchungen", "help": "Hilfe", "premium": "Premium", "upgrade": "Premium holen", "language": "Sprache und Land", "budget": "Budget", "setBudget": "Budget festlegen", "remaining": "Übrig", "over": "Budget überschritten", "delete": "Löschen", "listening": "Ich höre zu...", "previousPrice": "Vorher", "noExpenses": "Noch keine Buchungen", "premium_locked": "🔒 Premium-Funktion", "addNote": "Notiz hinzufügen", "transferFrom": "Von Konto", "transferTo": "Auf Konto", "amount": "Betrag", "confirm": "Bestätigen", "cash": "Bargeld", "bank": "Bank", "wallet": "Geldbörse", "expense": "Ausgabe", "incomeLabel": "Einnahme", "greeting_morning": "Guten Morgen", "greeting_afternoon": "Guten Tag", "greeting_evening": "Guten Abend", "cheaper": "Günstiger", "expensive": "Teurer", "profile": "Mein Profil", "savingsGoals": "Sparziele", "customCats": "Eigene Kategorien", "terms": "Nutzungsbedingungen", "refund": "Erstattungsrichtlinie", "privacy": "Datenschutzerklärung", "restore": "Wiederherstellen", "selectLang": "Sprache und Währung wählen", "accounts": "Konten", "changeCurrency": "Währung ändern", "categories": ["🍔 Essen", "🚗 Verkehr", "👕 Kleidung", "🎬 Freizeit", "💊 Gesundheit", "📚 Bildung", "🏠 Wohnen", "💡 Rechnungen", "📦 Sonstiges"]}, "pt": {"tagline": "Acompanhe seus gastos", "charts": "Gráficos", "revenue": "Receitas", "transfersLog": "Histórico de transferências", "referral": "Compartilhar o Ghallah 📤", "addExpense": "Adicionar transação", "today": "Hoje", "week": "Semana", "month": "Mês", "year": "Ano", "totalSpent": "Gastos", "income": "Receitas", "balance": "Saldo", "expenses": "Transações", "voice": "Voz", "manual": "Manual", "itemName": "Item / Descrição", "price": "Valor", "location": "Local", "category": "Categoria", "save": "Salvar", "cancel": "Cancelar", "summary": "Resumo", "accountsSummary": "Resumo das contas", "allTransactions": "Todas as transações", "transfer": "Transferência", "allReport": "Relatório completo", "changeTo": "Comparar", "noteBook": "Caderno", "shoppingList": "Lista de compras", "shoppingTrip": "Ida às compras", "calendar": "Calendário", "cashCalc": "Calculadora", "backup": "Backup", "settings": "Configurações", "deletedTrans": "Transações excluídas", "help": "Ajuda", "premium": "Premium", "upgrade": "Seja Premium", "language": "Idioma e país", "budget": "Orçamento", "setBudget": "Definir orçamento", "remaining": "Restante", "over": "Orçamento excedido", "delete": "Excluir", "listening": "Ouvindo...", "previousPrice": "Anterior", "noExpenses": "Nenhuma transação ainda", "premium_locked": "🔒 Recurso Premium", "addNote": "Adicionar nota", "transferFrom": "Da conta", "transferTo": "Para a conta", "amount": "Valor", "confirm": "Confirmar", "cash": "Dinheiro", "bank": "Banco", "wallet": "Carteira", "expense": "Gasto", "incomeLabel": "Receita", "greeting_morning": "Bom dia", "greeting_afternoon": "Boa tarde", "greeting_evening": "Boa noite", "cheaper": "Mais barato", "expensive": "Mais caro", "profile": "Meu perfil", "savingsGoals": "Metas de economia", "customCats": "Categorias próprias", "terms": "Termos de serviço", "refund": "Política de reembolso", "privacy": "Política de privacidade", "restore": "Restaurar", "selectLang": "Escolha idioma e moeda", "accounts": "Contas", "changeCurrency": "Mudar moeda", "categories": ["🍔 Comida", "🚗 Transporte", "👕 Roupas", "🎬 Lazer", "💊 Saúde", "📚 Educação", "🏠 Moradia", "💡 Contas", "📦 Outros"]}, "ru": {"tagline": "Следите за расходами с умом", "charts": "Графики", "revenue": "Доходы", "transfersLog": "История переводов", "referral": "Поделиться Ghallah 📤", "addExpense": "Добавить операцию", "today": "Сегодня", "week": "Неделя", "month": "Месяц", "year": "Год", "totalSpent": "Расходы", "income": "Доходы", "balance": "Баланс", "expenses": "Операции", "voice": "Голос", "manual": "Вручную", "itemName": "Товар / Описание", "price": "Сумма", "location": "Место", "category": "Категория", "save": "Сохранить", "cancel": "Отмена", "summary": "Сводка", "accountsSummary": "Сводка по счетам", "allTransactions": "Все операции", "transfer": "Перевод", "allReport": "Полный отчёт", "changeTo": "Сравнить", "noteBook": "Блокнот", "shoppingList": "Список покупок", "shoppingTrip": "Поход за покупками", "calendar": "Календарь", "cashCalc": "Калькулятор", "backup": "Резервная копия", "settings": "Настройки", "deletedTrans": "Удалённые операции", "help": "Помощь", "premium": "Премиум", "upgrade": "Перейти на Премиум", "language": "Язык и страна", "budget": "Бюджет", "setBudget": "Задать бюджет", "remaining": "Осталось", "over": "Бюджет превышен", "delete": "Удалить", "listening": "Слушаю...", "previousPrice": "Прежняя", "noExpenses": "Операций пока нет", "premium_locked": "🔒 Функция Премиум", "addNote": "Добавить заметку", "transferFrom": "Со счёта", "transferTo": "На счёт", "amount": "Сумма", "confirm": "Подтвердить", "cash": "Наличные", "bank": "Банк", "wallet": "Кошелёк", "expense": "Расход", "incomeLabel": "Доход", "greeting_morning": "Доброе утро", "greeting_afternoon": "Добрый день", "greeting_evening": "Добрый вечер", "cheaper": "Дешевле", "expensive": "Дороже", "profile": "Мой профиль", "savingsGoals": "Цели накоплений", "customCats": "Свои категории", "terms": "Условия использования", "refund": "Политика возврата", "privacy": "Политика конфиденциальности", "restore": "Восстановить", "selectLang": "Выберите язык и валюту", "accounts": "Счета", "changeCurrency": "Сменить валюту", "categories": ["🍔 Еда", "🚗 Транспорт", "👕 Одежда", "🎬 Развлечения", "💊 Здоровье", "📚 Образование", "🏠 Жильё", "💡 Счета", "📦 Другое"]}}).forEach(([l,x])=>{ T[l] = {...T.en, ...x}; });
+LANGUAGES.forEach(({code,flag})=>{ const b=baseOf(code); if(b!=="ar" && T[b]) T[code] = {...T.en, ...T[b], appName:"Ghallah", flag}; });
+// نصوص ما قبل التسجيل: u الواجهة، s المشاهد، c عناوين الجولة، f المزايا
+const PRE = {"ar": {"u": "تطبيق تتبع المصاريف الذكي|شاهد كل المزايا ({n})|ابدأ مجانًا|تسجيل الدخول|آمن ومشفر|مجاني للبدء|60+ دولة|شروط الاستخدام|سياسة الاسترداد|سياسة الخصوصية|تخطي|السابق|التالي|كل المزايا|أنشئ حسابك المجاني|هذه غلة كلها|المزايا التي عليها PRO للمشتركين، والباقي مجاني حتى 30 معاملة في الشهر.|أهلًا بك في غلة|فيها {n} ميزة تساعدك على مالك. تحب تشوفها في دقيقة؟|شاهد المزايا|تخطي وابدأ الآن|سجّل أول معاملة|تسجيل الدخول|إنشاء حساب|الاسم|اسمك الكامل|البريد الإلكتروني|كلمة المرور|6 أحرف على الأقل|نسيت كلمة المرور؟|أدخل بريدك الإلكتروني وسنرسل لك رابط استعادة كلمة المرور|إنشاء الحساب|إرسال رابط الاستعادة|جديد في غلة؟|✨ أنشئ حسابك المجاني|العودة لتسجيل الدخول|العودة للصفحة الرئيسية|جارٍ التحميل...|عمري 13 عامًا أو أكثر، وأوافق على| و|يرجى إدخال جميع البيانات|يرجى تأكيد العمر والموافقة على الشروط|البريد أو كلمة المرور غير صحيحة|البريد الإلكتروني مسجل مسبقًا|البريد الإلكتروني غير صحيح|كلمة المرور يجب أن تكون 6 أحرف على الأقل|محاولات كثيرة، حاول لاحقًا|تحقق من اتصالك بالإنترنت|حدث خطأ، حاول مرة أخرى|تم إرسال رابط الاستعادة لبريدك|الاشتراك المميز|شهر|متابعة بالعربية|اختر لغتك|اختر بلدك وعملتك", "s": "قهوة|راتب|ميزانية الشهر|حليب|أغلى من المتوسط|مجموع السلة|نقد|بنك|حوّل بينهما بضغطة|رحلة العائلة|بقي 1,600 من 5,000|بياناتك نفسها على الجهازين", "c": "كم صرفت اليوم؟ قلها بصوتك|قل «قهوة 15» وتكتبها غلة عنك.|اعرف أين ذهب راتبك|ميزانيتك أمامك، ويتغيّر لونها كلما اقتربت من الحد.|هل السعر غالي؟ غلة تخبرك|تقارن سعرك بمتوسط ما دفعه الآخرون.|النقد والبنك في مكان واحد|كل مبلغ له مكان واضح.|سيارة؟ سفر؟ حدّد الهدف|وشاهد كم بقي لتصل إليه.|بدّل جوالك ولا تخسر شيئًا|سجّل دخولك وتعود بياناتك.", "f": "تسجيل بالصوت|مصروف ودخل|المكان والمتجر|طريقة الدفع|بحث في معاملاتك|استعادة المحذوف|ميزانية شهرية|رسوم بيانية|رصيد اليوم والشهر والسنة|تقويم المصروفات|ملخص الفئات|مقارنة الأسعار|جولة تسوق تجمع السلة|قائمة تسوق بالصوت|سوق غلة للتخفيضات|النشر في السوق|حسابات متعددة|حوالات وسجلها|الإيرادات|فئات على ذوقك|ملاحظات بالصوت|حاسبة|أهداف الادخار|مقارنة الأشهر|تقارير PDF وCSV|معاملات بلا حد|نسخة احتياطية بضغطة|مزامنة بين أجهزتك|أكثر من 60 دولة وعملة|وضع ليلي|حساب خاص بك وحدك|احذف حسابك متى شئت"}, "en": {"u": "Smart personal finance app|See all {n} features|Get started free|Sign in|Secure & encrypted|Free to start|60+ countries|Terms of Service|Refund Policy|Privacy Policy|Skip|Back|Next|All features|Create my free account|That is all of Ghallah|PRO features need a subscription. The rest is free, up to 30 transactions a month.|Welcome to Ghallah|{n} features to help with your money. Want to see them in a minute?|Show me|Skip and start|Record my first transaction|Login|Register|Full name|Your full name|Email|Password|At least 6 characters|Forgot password?|Enter your email and we'll send you a password reset link|Create account|Send reset link|New to Ghallah?|✨ Create your free account|Back to login|Back to home|Loading...|I am 13 or older and I agree to the| and |Please fill in all fields|Please confirm your age and accept the terms|Wrong email or password|This email is already registered|Invalid email|Password must be at least 6 characters|Too many attempts, try later|Check your connection|Something went wrong, try again|Reset link sent to your email|Premium plan|month|Continue in English|Choose your language|Choose your country and currency", "s": "Coffee|Salary|This month's budget|Milk|Above average|Basket total|Cash|Bank|Move money in a tap|Family trip|1,600 left of 5,000|The same data on both", "c": "How much did you spend? Just say it|Say “coffee 15” and Ghallah fills it in.|See where your money went|Your budget in view. It changes colour as you near the limit.|Is that price too high? Ghallah tells you|It compares your price with what others paid.|Cash and bank in one place|Every amount has its place.|A car? A trip? Set the goal|And see how much is left.|Change your phone, lose nothing|Sign in and your data is back.", "f": "Voice entry|Expenses and income|Place and store|Payment method|Search|Restore deleted|Monthly budget|Charts|Daily to yearly balance|Spending calendar|Category summary|Price comparison|Running basket total|Voice shopping list|Deals from the community|Post in the market|Multiple accounts|Transfers and history|Income sources|Your own categories|Voice notes|Calculator|Savings goals|Month comparison|PDF and CSV reports|Unlimited transactions|One-tap backup|Sync across devices|60+ countries and currencies|Dark mode|Private to your account|Delete your account anytime"}, "it": {"u": "L'app intelligente per le tue spese|Scopri tutte le {n} funzioni|Inizia gratis|Accedi|Sicuro e cifrato|Gratis per iniziare|Oltre 60 Paesi|Termini di servizio|Politica di rimborso|Informativa sulla privacy|Salta|Indietro|Avanti|Tutte le funzioni|Crea il mio account gratuito|Ecco tutto Ghallah|Le funzioni PRO richiedono un abbonamento. Il resto è gratis, fino a 30 operazioni al mese.|Benvenuto in Ghallah|{n} funzioni per gestire i tuoi soldi. Vuoi vederle in un minuto?|Mostrami|Salta e inizia|Registra la prima operazione|Accedi|Registrati|Nome|Nome e cognome|Email|Password|Almeno 6 caratteri|Password dimenticata?|Inserisci la tua email e ti invieremo un link per reimpostare la password|Crea account|Invia il link|Nuovo su Ghallah?|✨ Crea il tuo account gratuito|Torna all'accesso|Torna alla home|Caricamento...|Ho almeno 13 anni e accetto i| e l'|Compila tutti i campi|Conferma la tua età e accetta i termini|Email o password errata|Questa email è già registrata|Email non valida|La password deve avere almeno 6 caratteri|Troppi tentativi, riprova più tardi|Controlla la connessione|Si è verificato un errore, riprova|Link inviato alla tua email|Piano Premium|mese|Continua in italiano|Scegli la tua lingua|Scegli il tuo Paese e la valuta", "s": "Caffè|Stipendio|Budget del mese|Latte|Sopra la media|Totale carrello|Contanti|Banca|Sposta denaro con un tocco|Viaggio in famiglia|Mancano 1.600 su 5.000|Gli stessi dati su entrambi", "c": "Quanto hai speso? Dillo a voce|Di' “caffè 15” e Ghallah lo scrive per te.|Scopri dove finisce lo stipendio|Il budget sempre in vista: cambia colore quando ti avvicini al limite.|Prezzo troppo alto? Te lo dice Ghallah|Confronta il tuo prezzo con quello pagato dagli altri.|Contanti e banca in un solo posto|Ogni importo ha il suo posto.|Un'auto? Un viaggio? Fissa l'obiettivo|E guarda quanto ti manca.|Cambi telefono, non perdi nulla|Accedi e ritrovi i tuoi dati.", "f": "Registrazione vocale|Spese ed entrate|Luogo e negozio|Metodo di pagamento|Ricerca|Recupera eliminati|Budget mensile|Grafici|Saldo giornaliero e annuale|Calendario spese|Riepilogo categorie|Confronto prezzi|Totale del carrello|Lista della spesa vocale|Offerte della community|Pubblica nel mercato|Più conti|Trasferimenti e storico|Fonti di reddito|Categorie personali|Note vocali|Calcolatrice|Obiettivi di risparmio|Confronto tra mesi|Report PDF e CSV|Operazioni illimitate|Backup con un tocco|Sincronizza i dispositivi|Oltre 60 Paesi e valute|Modalità scura|Visibile solo a te|Elimina l'account quando vuoi"}, "es": {"u": "La app inteligente para tus gastos|Ver las {n} funciones|Empieza gratis|Iniciar sesión|Seguro y cifrado|Gratis para empezar|Más de 60 países|Términos de servicio|Política de reembolso|Política de privacidad|Omitir|Atrás|Siguiente|Todas las funciones|Crear mi cuenta gratis|Esto es todo Ghallah|Las funciones PRO requieren suscripción. El resto es gratis, hasta 30 movimientos al mes.|Te damos la bienvenida a Ghallah|{n} funciones para cuidar tu dinero. ¿Las vemos en un minuto?|Ver funciones|Omitir y empezar|Registrar mi primer movimiento|Iniciar sesión|Registrarse|Nombre|Tu nombre completo|Correo electrónico|Contraseña|Al menos 6 caracteres|¿Olvidaste tu contraseña?|Escribe tu correo y te enviaremos un enlace para restablecer la contraseña|Crear cuenta|Enviar enlace|¿Nuevo en Ghallah?|✨ Crea tu cuenta gratis|Volver a iniciar sesión|Volver al inicio|Cargando...|Tengo 13 años o más y acepto los| y la |Completa todos los campos|Confirma tu edad y acepta los términos|Correo o contraseña incorrectos|Este correo ya está registrado|Correo no válido|La contraseña debe tener al menos 6 caracteres|Demasiados intentos, prueba más tarde|Revisa tu conexión|Algo salió mal, inténtalo de nuevo|Enlace enviado a tu correo|Plan Premium|mes|Continuar en español|Elige tu idioma|Elige tu país y moneda", "s": "Café|Sueldo|Presupuesto del mes|Leche|Por encima del promedio|Total del carrito|Efectivo|Banco|Mueve dinero con un toque|Viaje en familia|Faltan 1.600 de 5.000|Los mismos datos en ambos", "c": "¿Cuánto gastaste hoy? Solo dilo|Di “café 15” y Ghallah lo escribe por ti.|Descubre adónde se va tu sueldo|Tu presupuesto a la vista: cambia de color al acercarte al límite.|¿Está caro? Ghallah te lo dice|Compara tu precio con lo que pagaron otros.|Efectivo y banco en un solo lugar|Cada cantidad tiene su sitio.|¿Un coche? ¿Un viaje? Fija la meta|Y mira cuánto te falta.|Cambia de móvil sin perder nada|Inicia sesión y tus datos vuelven.", "f": "Registro por voz|Gastos e ingresos|Lugar y tienda|Método de pago|Búsqueda|Recuperar eliminados|Presupuesto mensual|Gráficos|Saldo diario y anual|Calendario de gastos|Resumen por categoría|Comparar precios|Total del carrito|Lista de compras por voz|Ofertas de la comunidad|Publicar en el mercado|Varias cuentas|Transferencias e historial|Fuentes de ingreso|Categorías a tu gusto|Notas de voz|Calculadora|Metas de ahorro|Comparar meses|Informes PDF y CSV|Movimientos ilimitados|Copia con un toque|Sincroniza tus dispositivos|Más de 60 países y monedas|Modo oscuro|Solo tú ves tu cuenta|Borra tu cuenta cuando quieras"}, "fr": {"u": "L'appli intelligente pour vos dépenses|Voir les {n} fonctions|Commencer gratuitement|Se connecter|Sécurisé et chiffré|Gratuit pour commencer|Plus de 60 pays|Conditions d'utilisation|Politique de remboursement|Politique de confidentialité|Passer|Retour|Suivant|Toutes les fonctions|Créer mon compte gratuit|Voilà tout Ghallah|Les fonctions PRO nécessitent un abonnement. Le reste est gratuit, jusqu'à 30 opérations par mois.|Bienvenue sur Ghallah|{n} fonctions pour gérer votre argent. Envie de les voir en une minute ?|Montrez-moi|Passer et commencer|Saisir ma première opération|Connexion|Inscription|Nom|Votre nom complet|E-mail|Mot de passe|Au moins 6 caractères|Mot de passe oublié ?|Saisissez votre e-mail et nous vous enverrons un lien de réinitialisation|Créer le compte|Envoyer le lien|Nouveau sur Ghallah ?|✨ Créez votre compte gratuit|Retour à la connexion|Retour à l'accueil|Chargement...|J'ai 13 ans ou plus et j'accepte les| et la |Veuillez remplir tous les champs|Confirmez votre âge et acceptez les conditions|E-mail ou mot de passe incorrect|Cet e-mail est déjà enregistré|E-mail non valide|Le mot de passe doit contenir au moins 6 caractères|Trop de tentatives, réessayez plus tard|Vérifiez votre connexion|Une erreur est survenue, réessayez|Lien envoyé à votre e-mail|Offre Premium|mois|Continuer en français|Choisissez votre langue|Choisissez votre pays et votre devise", "s": "Café|Salaire|Budget du mois|Lait|Au-dessus de la moyenne|Total du panier|Espèces|Banque|Déplacez l'argent d'un geste|Voyage en famille|Reste 1 600 sur 5 000|Les mêmes données sur les deux", "c": "Combien avez-vous dépensé ? Dites-le|Dites « café 15 » et Ghallah l'écrit pour vous.|Voyez où part votre salaire|Votre budget sous les yeux : il change de couleur près de la limite.|Trop cher ? Ghallah vous le dit|Il compare votre prix à ce que les autres ont payé.|Espèces et banque au même endroit|Chaque montant a sa place.|Une voiture ? Un voyage ? Fixez l'objectif|Et voyez ce qu'il vous reste.|Changez de téléphone sans rien perdre|Connectez-vous, vos données reviennent.", "f": "Saisie vocale|Dépenses et revenus|Lieu et magasin|Moyen de paiement|Recherche|Restaurer les supprimés|Budget mensuel|Graphiques|Solde du jour à l'année|Calendrier des dépenses|Résumé par catégorie|Comparaison des prix|Total du panier|Liste de courses vocale|Bons plans partagés|Publier sur le marché|Plusieurs comptes|Transferts et historique|Sources de revenus|Vos propres catégories|Notes vocales|Calculatrice|Objectifs d'épargne|Comparer les mois|Rapports PDF et CSV|Opérations illimitées|Sauvegarde en un geste|Synchronisation|Plus de 60 pays et devises|Mode sombre|Visible par vous seul|Supprimez votre compte à tout moment"}, "de": {"u": "Die clevere App für deine Ausgaben|Alle {n} Funktionen ansehen|Kostenlos starten|Anmelden|Sicher und verschlüsselt|Kostenloser Einstieg|Über 60 Länder|Nutzungsbedingungen|Erstattungsrichtlinie|Datenschutzerklärung|Überspringen|Zurück|Weiter|Alle Funktionen|Kostenloses Konto erstellen|Das ist ganz Ghallah|PRO-Funktionen brauchen ein Abo. Der Rest ist kostenlos, bis 30 Buchungen im Monat.|Willkommen bei Ghallah|{n} Funktionen für dein Geld. In einer Minute ansehen?|Zeig mir alles|Überspringen und starten|Erste Buchung erfassen|Anmelden|Registrieren|Name|Dein vollständiger Name|E-Mail|Passwort|Mindestens 6 Zeichen|Passwort vergessen?|Gib deine E-Mail ein und wir senden dir einen Link zum Zurücksetzen|Konto erstellen|Link senden|Neu bei Ghallah?|✨ Kostenloses Konto erstellen|Zurück zur Anmeldung|Zurück zur Startseite|Wird geladen...|Ich bin mindestens 13 Jahre alt und akzeptiere die| und die |Bitte alle Felder ausfüllen|Bitte Alter bestätigen und Bedingungen akzeptieren|E-Mail oder Passwort falsch|Diese E-Mail ist bereits registriert|Ungültige E-Mail|Das Passwort braucht mindestens 6 Zeichen|Zu viele Versuche, später erneut versuchen|Prüfe deine Verbindung|Etwas ist schiefgelaufen, versuche es erneut|Link an deine E-Mail gesendet|Premium-Abo|Monat|Weiter auf Deutsch|Wähle deine Sprache|Wähle dein Land und deine Währung", "s": "Kaffee|Gehalt|Monatsbudget|Milch|Über dem Durchschnitt|Summe Einkauf|Bargeld|Bank|Geld mit einem Tipp verschieben|Familienreise|Noch 1.600 von 5.000|Dieselben Daten auf beiden", "c": "Was hast du ausgegeben? Sag es einfach|Sag „Kaffee 15“ und Ghallah trägt es ein.|Sieh, wohin dein Gehalt geht|Dein Budget im Blick: Es ändert die Farbe, wenn du dich dem Limit näherst.|Zu teuer? Ghallah sagt es dir|Es vergleicht deinen Preis mit dem, was andere zahlten.|Bargeld und Bank an einem Ort|Jeder Betrag hat seinen Platz.|Ein Auto? Eine Reise? Setz dir ein Ziel|Und sieh, wie viel noch fehlt.|Neues Handy, nichts verloren|Anmelden und deine Daten sind wieder da.", "f": "Spracheingabe|Ausgaben und Einnahmen|Ort und Geschäft|Zahlungsart|Suche|Gelöschtes wiederherstellen|Monatsbudget|Diagramme|Saldo pro Tag bis Jahr|Ausgabenkalender|Kategorien im Überblick|Preisvergleich|Laufende Einkaufssumme|Einkaufsliste per Sprache|Angebote der Community|Im Markt posten|Mehrere Konten|Umbuchungen mit Verlauf|Einnahmequellen|Eigene Kategorien|Sprachnotizen|Rechner|Sparziele|Monatsvergleich|PDF- und CSV-Berichte|Unbegrenzte Buchungen|Backup mit einem Tipp|Sync auf allen Geräten|Über 60 Länder und Währungen|Dunkelmodus|Nur für dich sichtbar|Konto jederzeit löschbar"}, "pt": {"u": "O app inteligente para seus gastos|Ver os {n} recursos|Comece grátis|Entrar|Seguro e criptografado|Grátis para começar|Mais de 60 países|Termos de serviço|Política de reembolso|Política de privacidade|Pular|Voltar|Avançar|Todos os recursos|Criar minha conta grátis|Isso é tudo no Ghallah|Os recursos PRO exigem assinatura. O resto é grátis, até 30 transações por mês.|Boas-vindas ao Ghallah|{n} recursos para cuidar do seu dinheiro. Quer ver em um minuto?|Quero ver|Pular e começar|Registrar minha primeira transação|Entrar|Cadastrar|Nome|Seu nome completo|E-mail|Senha|Pelo menos 6 caracteres|Esqueceu a senha?|Digite seu e-mail e enviaremos um link para redefinir a senha|Criar conta|Enviar link|Novo no Ghallah?|✨ Crie sua conta grátis|Voltar para o login|Voltar ao início|Carregando...|Tenho 13 anos ou mais e aceito os| e a |Preencha todos os campos|Confirme sua idade e aceite os termos|E-mail ou senha incorretos|Este e-mail já está cadastrado|E-mail inválido|A senha precisa de pelo menos 6 caracteres|Muitas tentativas, tente mais tarde|Verifique sua conexão|Algo deu errado, tente novamente|Link enviado para seu e-mail|Plano Premium|mês|Continuar em português|Escolha seu idioma|Escolha seu país e moeda", "s": "Café|Salário|Orçamento do mês|Leite|Acima da média|Total do carrinho|Dinheiro|Banco|Mova dinheiro com um toque|Viagem em família|Faltam 1.600 de 5.000|Os mesmos dados nos dois", "c": "Quanto você gastou? É só falar|Diga “café 15” e o Ghallah escreve para você.|Veja para onde vai seu salário|Seu orçamento à vista: muda de cor perto do limite.|Está caro? O Ghallah avisa|Ele compara seu preço com o que outros pagaram.|Dinheiro e banco em um só lugar|Cada valor tem seu lugar.|Um carro? Uma viagem? Defina a meta|E veja quanto falta.|Troque de celular sem perder nada|Entre e seus dados voltam.", "f": "Registro por voz|Gastos e receitas|Local e loja|Forma de pagamento|Busca|Recuperar excluídos|Orçamento mensal|Gráficos|Saldo do dia ao ano|Calendário de gastos|Resumo por categoria|Comparar preços|Total do carrinho|Lista de compras por voz|Ofertas da comunidade|Publicar no mercado|Várias contas|Transferências e histórico|Fontes de renda|Suas próprias categorias|Notas de voz|Calculadora|Metas de economia|Comparar meses|Relatórios PDF e CSV|Transações ilimitadas|Backup com um toque|Sincronize seus aparelhos|Mais de 60 países e moedas|Modo escuro|Só você vê sua conta|Exclua sua conta quando quiser"}, "tr": {"u": "Harcamalarınız için akıllı uygulama|{n} özelliğin tümünü gör|Ücretsiz başla|Giriş yap|Güvenli ve şifreli|Başlangıç ücretsiz|60+ ülke|Kullanım Koşulları|İade Politikası|Gizlilik Politikası|Geç|Geri|İleri|Tüm özellikler|Ücretsiz hesabımı oluştur|Ghallah'ın tamamı bu|PRO özellikler abonelik ister. Kalanı ayda 30 işleme kadar ücretsiz.|Ghallah'a hoş geldiniz|Paranız için {n} özellik. Bir dakikada görmek ister misiniz?|Göster|Geç ve başla|İlk işlemimi kaydet|Giriş|Kayıt ol|Ad|Adınız ve soyadınız|E-posta|Şifre|En az 6 karakter|Şifrenizi mi unuttunuz?|E-postanızı girin, size şifre sıfırlama bağlantısı gönderelim|Hesap oluştur|Bağlantı gönder|Ghallah'ta yeni misiniz?|✨ Ücretsiz hesabınızı oluşturun|Girişe dön|Ana sayfaya dön|Yükleniyor...|13 yaşında veya daha büyüğüm ve şunları kabul ediyorum:| ve |Lütfen tüm alanları doldurun|Lütfen yaşınızı onaylayın ve koşulları kabul edin|E-posta veya şifre yanlış|Bu e-posta zaten kayıtlı|Geçersiz e-posta|Şifre en az 6 karakter olmalı|Çok fazla deneme, sonra tekrar deneyin|Bağlantınızı kontrol edin|Bir sorun oluştu, tekrar deneyin|Bağlantı e-postanıza gönderildi|Premium plan|ay|Türkçe devam et|Dilinizi seçin|Ülkenizi ve para biriminizi seçin", "s": "Kahve|Maaş|Bu ayın bütçesi|Süt|Ortalamanın üstünde|Sepet toplamı|Nakit|Banka|Tek dokunuşla para taşıyın|Aile gezisi|5.000'den 1.600 kaldı|İkisinde de aynı veriler", "c": "Bugün ne harcadınız? Söylemeniz yeter|“Kahve 15” deyin, Ghallah sizin için yazsın.|Maaşınız nereye gidiyor, görün|Bütçeniz gözünüzün önünde: sınıra yaklaştıkça renk değiştirir.|Fiyat yüksek mi? Ghallah söyler|Fiyatınızı başkalarının ödediğiyle karşılaştırır.|Nakit ve banka tek yerde|Her tutarın bir yeri var.|Araba mı? Seyahat mi? Hedef koyun|Ne kadar kaldığını görün.|Telefon değişir, verileriniz kalır|Giriş yapın, verileriniz geri gelsin.", "f": "Sesle kayıt|Gider ve gelir|Yer ve mağaza|Ödeme yöntemi|Arama|Silineni geri al|Aylık bütçe|Grafikler|Günden yıla bakiye|Harcama takvimi|Kategori özeti|Fiyat karşılaştırma|Anlık sepet toplamı|Sesli alışveriş listesi|Topluluk fırsatları|Pazarda paylaş|Birden fazla hesap|Transferler ve geçmiş|Gelir kaynakları|Kendi kategorileriniz|Sesli notlar|Hesap makinesi|Birikim hedefleri|Ay karşılaştırma|PDF ve CSV raporlar|Sınırsız işlem|Tek dokunuşla yedek|Cihazlar arası eşitleme|60+ ülke ve para birimi|Karanlık mod|Yalnızca size özel|Hesabınızı istediğinizde silin"}, "ru": {"u": "Умное приложение для учёта расходов|Посмотреть все функции ({n})|Начать бесплатно|Войти|Безопасно и зашифровано|Начать можно бесплатно|Более 60 стран|Условия использования|Политика возврата|Политика конфиденциальности|Пропустить|Назад|Далее|Все функции|Создать бесплатный аккаунт|Вот и весь Ghallah|Функции PRO доступны по подписке. Остальное бесплатно, до 30 операций в месяц.|Добро пожаловать в Ghallah|Функций для ваших денег: {n}. Посмотрим за минуту?|Показать|Пропустить и начать|Записать первую операцию|Вход|Регистрация|Имя|Ваше полное имя|Эл. почта|Пароль|Не менее 6 символов|Забыли пароль?|Введите почту, и мы пришлём ссылку для сброса пароля|Создать аккаунт|Отправить ссылку|Впервые в Ghallah?|✨ Создайте бесплатный аккаунт|Вернуться ко входу|На главную|Загрузка...|Мне есть 13 лет, и я принимаю| и |Заполните все поля|Подтвердите возраст и примите условия|Неверная почта или пароль|Эта почта уже зарегистрирована|Неверный адрес почты|Пароль должен быть не короче 6 символов|Слишком много попыток, попробуйте позже|Проверьте подключение|Что-то пошло не так, попробуйте ещё раз|Ссылка отправлена на вашу почту|Премиум|месяц|Продолжить на русском|Выберите язык|Выберите страну и валюту", "s": "Кофе|Зарплата|Бюджет на месяц|Молоко|Выше среднего|Сумма корзины|Наличные|Банк|Перевод одним касанием|Поездка с семьёй|Осталось 1 600 из 5 000|Одни и те же данные на обоих", "c": "Сколько потратили? Просто скажите|Скажите «кофе 15», и Ghallah запишет за вас.|Узнайте, куда уходит зарплата|Бюджет на виду: он меняет цвет, когда лимит близко.|Дорого? Ghallah подскажет|Сравнит вашу цену с тем, сколько платили другие.|Наличные и банк в одном месте|У каждой суммы своё место.|Машина? Поездка? Поставьте цель|И следите, сколько осталось.|Смените телефон и ничего не потеряйте|Войдите, и данные вернутся.", "f": "Запись голосом|Расходы и доходы|Место и магазин|Способ оплаты|Поиск|Восстановление удалённого|Бюджет на месяц|Графики|Баланс от дня до года|Календарь расходов|Сводка по категориям|Сравнение цен|Сумма корзины|Список покупок голосом|Скидки от сообщества|Публикация в маркете|Несколько счетов|Переводы и история|Источники дохода|Свои категории|Голосовые заметки|Калькулятор|Цели накоплений|Сравнение месяцев|Отчёты PDF и CSV|Операции без лимита|Копия одним касанием|Синхронизация устройств|Более 60 стран и валют|Тёмная тема|Видно только вам|Удаление аккаунта в любой момент"}, "hi": {"u": "आपके खर्चों का स्मार्ट ऐप|सभी {n} सुविधाएँ देखें|मुफ़्त शुरू करें|साइन इन करें|सुरक्षित और एन्क्रिप्टेड|शुरुआत मुफ़्त|60+ देश|सेवा की शर्तें|रिफ़ंड नीति|गोपनीयता नीति|छोड़ें|पीछे|आगे|सभी सुविधाएँ|मेरा मुफ़्त खाता बनाएँ|यह है पूरा Ghallah|PRO सुविधाओं के लिए सदस्यता चाहिए। बाकी सब मुफ़्त है, महीने में 30 लेनदेन तक।|Ghallah में स्वागत है|आपके पैसों के लिए {n} सुविधाएँ। एक मिनट में देखें?|दिखाएँ|छोड़ें और शुरू करें|पहला लेनदेन दर्ज करें|लॉगिन|रजिस्टर|नाम|आपका पूरा नाम|ईमेल|पासवर्ड|कम से कम 6 अक्षर|पासवर्ड भूल गए?|अपना ईमेल लिखें, हम पासवर्ड बदलने का लिंक भेजेंगे|खाता बनाएँ|लिंक भेजें|Ghallah पर नए हैं?|✨ अपना मुफ़्त खाता बनाएँ|लॉगिन पर वापस|होम पर वापस|लोड हो रहा है...|मेरी उम्र 13 वर्ष या अधिक है और मैं सहमत हूँ:| और |कृपया सभी जानकारी भरें|कृपया उम्र की पुष्टि करें और शर्तें स्वीकार करें|ईमेल या पासवर्ड गलत है|यह ईमेल पहले से पंजीकृत है|ईमेल सही नहीं है|पासवर्ड कम से कम 6 अक्षर का हो|बहुत बार कोशिश हुई, बाद में प्रयास करें|अपना इंटरनेट जाँचें|कुछ गलत हुआ, फिर कोशिश करें|लिंक आपके ईमेल पर भेज दिया गया|प्रीमियम प्लान|महीना|हिन्दी में जारी रखें|अपनी भाषा चुनें|अपना देश और मुद्रा चुनें", "s": "कॉफ़ी|वेतन|इस महीने का बजट|दूध|औसत से महँगा|टोकरी का कुल|नकद|बैंक|एक टैप में पैसे बदलें|परिवार की यात्रा|5,000 में से 1,600 बाकी|दोनों पर वही डेटा", "c": "आज कितना खर्च किया? बस बोल दें|“कॉफ़ी 15” बोलें, Ghallah लिख देगा।|जानें आपका वेतन कहाँ गया|बजट सामने रहेगा: सीमा पास आते ही रंग बदलता है।|दाम ज़्यादा है? Ghallah बताएगा|यह आपके दाम की तुलना दूसरों के दाम से करता है।|नकद और बैंक एक ही जगह|हर रकम की अपनी जगह।|गाड़ी? यात्रा? लक्ष्य तय करें|और देखें कितना बाकी है।|फ़ोन बदलें, कुछ न खोएँ|साइन इन करें, डेटा वापस आ जाएगा।", "f": "बोलकर दर्ज करें|खर्च और आय|जगह और दुकान|भुगतान का तरीका|खोज|हटाया हुआ वापस लाएँ|मासिक बजट|चार्ट|दिन से साल तक बैलेंस|खर्च कैलेंडर|श्रेणी सारांश|दाम की तुलना|टोकरी का चालू कुल|बोलकर खरीदारी सूची|समुदाय के ऑफ़र|मार्केट में पोस्ट करें|कई खाते|ट्रांसफ़र और इतिहास|आय के स्रोत|अपनी श्रेणियाँ|वॉइस नोट|कैलकुलेटर|बचत लक्ष्य|महीनों की तुलना|PDF और CSV रिपोर्ट|असीमित लेनदेन|एक टैप में बैकअप|सभी डिवाइस पर सिंक|60+ देश और मुद्राएँ|डार्क मोड|सिर्फ़ आपके लिए|जब चाहें खाता हटाएँ"}, "bn": {"u": "আপনার খরচের স্মার্ট অ্যাপ|সব {n}টি সুবিধা দেখুন|বিনামূল্যে শুরু করুন|সাইন ইন|নিরাপদ ও এনক্রিপ্টেড|শুরু বিনামূল্যে|৬০+ দেশ|সেবার শর্তাবলি|রিফান্ড নীতি|গোপনীয়তা নীতি|বাদ দিন|পেছনে|পরবর্তী|সব সুবিধা|আমার ফ্রি অ্যাকাউন্ট খুলুন|এই হলো পুরো Ghallah|PRO সুবিধার জন্য সাবস্ক্রিপশন লাগে। বাকি সব বিনামূল্যে, মাসে ৩০টি লেনদেন পর্যন্ত।|Ghallah-তে স্বাগতম|আপনার টাকার জন্য {n}টি সুবিধা। এক মিনিটে দেখবেন?|দেখান|বাদ দিয়ে শুরু করুন|প্রথম লেনদেন লিখুন|লগইন|নিবন্ধন|নাম|আপনার পুরো নাম|ইমেইল|পাসওয়ার্ড|কমপক্ষে ৬ অক্ষর|পাসওয়ার্ড ভুলে গেছেন?|আপনার ইমেইল দিন, আমরা পাসওয়ার্ড বদলানোর লিংক পাঠাব|অ্যাকাউন্ট খুলুন|লিংক পাঠান|Ghallah-তে নতুন?|✨ আপনার ফ্রি অ্যাকাউন্ট খুলুন|লগইনে ফিরুন|হোমে ফিরুন|লোড হচ্ছে...|আমার বয়স ১৩ বা তার বেশি এবং আমি সম্মত:| ও |সব তথ্য পূরণ করুন|বয়স নিশ্চিত করুন ও শর্ত মেনে নিন|ইমেইল বা পাসওয়ার্ড ভুল|এই ইমেইল আগেই নিবন্ধিত|ইমেইল সঠিক নয়|পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে|অনেকবার চেষ্টা হয়েছে, পরে চেষ্টা করুন|ইন্টারনেট সংযোগ দেখুন|কিছু ভুল হয়েছে, আবার চেষ্টা করুন|লিংক আপনার ইমেইলে পাঠানো হয়েছে|প্রিমিয়াম প্ল্যান|মাস|বাংলায় চালিয়ে যান|আপনার ভাষা বেছে নিন|আপনার দেশ ও মুদ্রা বেছে নিন", "s": "কফি|বেতন|এ মাসের বাজেট|দুধ|গড়ের চেয়ে বেশি|ঝুড়ির মোট|নগদ|ব্যাংক|এক ট্যাপে টাকা সরান|পারিবারিক ভ্রমণ|৫,০০০-এর ১,৬০০ বাকি|দুটিতেই একই তথ্য", "c": "আজ কত খরচ হলো? শুধু বলুন|“কফি 15” বলুন, Ghallah লিখে দেবে।|দেখুন বেতন কোথায় গেল|বাজেট চোখের সামনে: সীমার কাছে গেলে রং বদলায়।|দাম বেশি? Ghallah জানাবে|অন্যরা কত দিয়েছে তার সঙ্গে তুলনা করে।|নগদ ও ব্যাংক এক জায়গায়|প্রতিটি টাকার নিজের জায়গা।|গাড়ি? ভ্রমণ? লক্ষ্য ঠিক করুন|আর দেখুন কত বাকি।|ফোন বদলান, কিছুই হারাবেন না|সাইন ইন করলেই তথ্য ফিরে আসবে।", "f": "কণ্ঠে লিখুন|খরচ ও আয়|স্থান ও দোকান|পেমেন্টের ধরন|অনুসন্ধান|মুছে ফেলা ফেরত আনুন|মাসিক বাজেট|চার্ট|দিন থেকে বছরের ব্যালেন্স|খরচের ক্যালেন্ডার|বিভাগের সারাংশ|দামের তুলনা|ঝুড়ির চলতি মোট|কণ্ঠে বাজারের তালিকা|কমিউনিটির অফার|মার্কেটে পোস্ট করুন|একাধিক হিসাব|ট্রান্সফার ও ইতিহাস|আয়ের উৎস|নিজের বিভাগ|ভয়েস নোট|ক্যালকুলেটর|সঞ্চয়ের লক্ষ্য|মাসের তুলনা|PDF ও CSV রিপোর্ট|সীমাহীন লেনদেন|এক ট্যাপে ব্যাকআপ|সব ডিভাইসে সিঙ্ক|৬০+ দেশ ও মুদ্রা|ডার্ক মোড|শুধু আপনার জন্য|যখন খুশি অ্যাকাউন্ট মুছুন"}, "ur": {"u": "آپ کے اخراجات کی سمارٹ ایپ|تمام {n} خصوصیات دیکھیں|مفت شروع کریں|سائن اِن|محفوظ اور انکرپٹڈ|آغاز مفت|60+ ممالک|شرائطِ استعمال|رقم واپسی کی پالیسی|رازداری کی پالیسی|چھوڑیں|پیچھے|آگے|تمام خصوصیات|میرا مفت اکاؤنٹ بنائیں|یہ ہے مکمل Ghallah|PRO خصوصیات کے لیے سبسکرپشن درکار ہے۔ باقی سب مفت ہے، مہینے میں 30 لین دین تک۔|Ghallah میں خوش آمدید|آپ کے پیسوں کے لیے {n} خصوصیات۔ ایک منٹ میں دیکھیں؟|دکھائیں|چھوڑیں اور شروع کریں|پہلا لین دین درج کریں|لاگ اِن|رجسٹر|نام|آپ کا پورا نام|ای میل|پاس ورڈ|کم از کم 6 حروف|پاس ورڈ بھول گئے؟|اپنی ای میل لکھیں، ہم پاس ورڈ بدلنے کا لنک بھیجیں گے|اکاؤنٹ بنائیں|لنک بھیجیں|Ghallah پر نئے ہیں؟|✨ اپنا مفت اکاؤنٹ بنائیں|لاگ اِن پر واپس|ہوم پر واپس|لوڈ ہو رہا ہے...|میری عمر 13 سال یا زیادہ ہے اور میں متفق ہوں:| اور |براہِ کرم تمام خانے پُر کریں|عمر کی تصدیق کریں اور شرائط قبول کریں|ای میل یا پاس ورڈ غلط ہے|یہ ای میل پہلے سے رجسٹرڈ ہے|ای میل درست نہیں|پاس ورڈ کم از کم 6 حروف کا ہو|بہت زیادہ کوششیں، بعد میں کوشش کریں|اپنا انٹرنیٹ چیک کریں|کچھ غلط ہوا، دوبارہ کوشش کریں|لنک آپ کی ای میل پر بھیج دیا گیا|پریمیم پلان|مہینہ|اردو میں جاری رکھیں|اپنی زبان منتخب کریں|اپنا ملک اور کرنسی منتخب کریں", "s": "کافی|تنخواہ|اس ماہ کا بجٹ|دودھ|اوسط سے مہنگا|ٹوکری کا کل|نقد|بینک|ایک ٹیپ میں رقم منتقل کریں|خاندانی سفر|5,000 میں سے 1,600 باقی|دونوں پر وہی ڈیٹا", "c": "آج کتنا خرچ کیا؟ بس بول دیں|“کافی 15” کہیں، Ghallah لکھ دے گا۔|جانیں تنخواہ کہاں گئی|بجٹ سامنے رہے گا: حد قریب آتے ہی رنگ بدلتا ہے۔|قیمت زیادہ ہے؟ Ghallah بتائے گا|یہ آپ کی قیمت کا دوسروں کی قیمت سے موازنہ کرتا ہے۔|نقد اور بینک ایک جگہ|ہر رقم کی اپنی جگہ۔|گاڑی؟ سفر؟ ہدف طے کریں|اور دیکھیں کتنا باقی ہے۔|فون بدلیں، کچھ نہ کھوئیں|سائن اِن کریں، ڈیٹا واپس آ جائے گا۔", "f": "آواز سے اندراج|اخراجات اور آمدنی|جگہ اور دکان|ادائیگی کا طریقہ|تلاش|حذف شدہ واپس لائیں|ماہانہ بجٹ|چارٹس|دن سے سال تک بیلنس|اخراجات کا کیلنڈر|زمروں کا خلاصہ|قیمتوں کا موازنہ|ٹوکری کا جاری کل|آواز سے خریداری فہرست|کمیونٹی کی رعایتیں|مارکیٹ میں پوسٹ کریں|متعدد اکاؤنٹس|منتقلیاں اور ریکارڈ|آمدنی کے ذرائع|اپنے زمرے|صوتی نوٹس|کیلکولیٹر|بچت کے اہداف|مہینوں کا موازنہ|PDF اور CSV رپورٹس|لامحدود لین دین|ایک ٹیپ میں بیک اپ|تمام آلات پر سنک|60+ ممالک اور کرنسیاں|ڈارک موڈ|صرف آپ کے لیے|جب چاہیں اکاؤنٹ حذف کریں"}, "id": {"u": "Aplikasi cerdas untuk pengeluaran Anda|Lihat semua {n} fitur|Mulai gratis|Masuk|Aman dan terenkripsi|Gratis untuk mulai|60+ negara|Ketentuan Layanan|Kebijakan Pengembalian Dana|Kebijakan Privasi|Lewati|Kembali|Lanjut|Semua fitur|Buat akun gratis saya|Itulah seluruh Ghallah|Fitur PRO memerlukan langganan. Sisanya gratis, hingga 30 transaksi per bulan.|Selamat datang di Ghallah|{n} fitur untuk uang Anda. Mau lihat dalam satu menit?|Tunjukkan|Lewati dan mulai|Catat transaksi pertama|Masuk|Daftar|Nama|Nama lengkap Anda|Email|Kata sandi|Minimal 6 karakter|Lupa kata sandi?|Masukkan email Anda dan kami kirim tautan untuk mengatur ulang kata sandi|Buat akun|Kirim tautan|Baru di Ghallah?|✨ Buat akun gratis Anda|Kembali ke halaman masuk|Kembali ke beranda|Memuat...|Saya berusia 13 tahun atau lebih dan menyetujui| dan |Isi semua kolom|Konfirmasi usia Anda dan setujui ketentuan|Email atau kata sandi salah|Email ini sudah terdaftar|Email tidak valid|Kata sandi minimal 6 karakter|Terlalu banyak percobaan, coba lagi nanti|Periksa koneksi Anda|Terjadi kesalahan, coba lagi|Tautan dikirim ke email Anda|Paket Premium|bulan|Lanjut dalam Bahasa Indonesia|Pilih bahasa Anda|Pilih negara dan mata uang Anda", "s": "Kopi|Gaji|Anggaran bulan ini|Susu|Di atas rata-rata|Total keranjang|Tunai|Bank|Pindahkan uang sekali ketuk|Liburan keluarga|Sisa 1.600 dari 5.000|Data yang sama di keduanya", "c": "Berapa belanja hari ini? Ucapkan saja|Ucapkan “kopi 15” dan Ghallah menuliskannya.|Lihat ke mana gaji Anda pergi|Anggaran selalu terlihat: warnanya berubah saat mendekati batas.|Kemahalan? Ghallah memberi tahu|Membandingkan harga Anda dengan yang dibayar orang lain.|Tunai dan bank di satu tempat|Setiap uang punya tempatnya.|Mobil? Liburan? Tetapkan target|Dan lihat berapa yang tersisa.|Ganti ponsel, tidak ada yang hilang|Masuk dan data Anda kembali.", "f": "Catat dengan suara|Pengeluaran dan pemasukan|Lokasi dan toko|Metode pembayaran|Pencarian|Pulihkan yang terhapus|Anggaran bulanan|Grafik|Saldo harian hingga tahunan|Kalender pengeluaran|Ringkasan kategori|Perbandingan harga|Total keranjang berjalan|Daftar belanja suara|Promo dari komunitas|Posting di pasar|Banyak rekening|Transfer dan riwayat|Sumber pemasukan|Kategori sendiri|Catatan suara|Kalkulator|Target tabungan|Perbandingan bulan|Laporan PDF dan CSV|Transaksi tanpa batas|Cadangan sekali ketuk|Sinkron antarperangkat|60+ negara dan mata uang|Mode gelap|Hanya untuk Anda|Hapus akun kapan saja"}, "zh": {"u": "聪明的记账应用|查看全部 {n} 项功能|免费开始|登录|安全加密|免费起步|60 多个国家|服务条款|退款政策|隐私政策|跳过|上一步|下一步|全部功能|创建免费账户|这就是 Ghallah 的全部|PRO 功能需要订阅，其余免费，每月最多 30 笔交易。|欢迎使用 Ghallah|{n} 项功能帮您管好钱，用一分钟看看？|带我看看|跳过并开始|记录第一笔交易|登录|注册|姓名|您的全名|邮箱|密码|至少 6 个字符|忘记密码？|输入您的邮箱，我们会发送重置密码的链接|创建账户|发送链接|第一次使用 Ghallah？|✨ 创建您的免费账户|返回登录|返回首页|加载中...|我已年满 13 岁，并同意|和|请填写所有内容|请确认年龄并同意条款|邮箱或密码错误|该邮箱已注册|邮箱无效|密码至少需要 6 个字符|尝试次数过多，请稍后再试|请检查网络连接|出错了，请重试|链接已发送到您的邮箱|高级版|月|继续使用中文|选择您的语言|选择您的国家和货币", "s": "咖啡|工资|本月预算|牛奶|高于平均价|购物篮合计|现金|银行|一键转账记录|家庭旅行|5,000 还差 1,600|两台设备数据相同", "c": "今天花了多少？说出来就行|说“咖啡 15”，Ghallah 帮您写好。|看清工资花到哪里去了|预算一目了然，接近上限时会变色。|价格偏高？Ghallah 告诉您|把您的价格与别人付的价格作比较。|现金和银行，一处管理|每一笔钱都有位置。|买车？旅行？定个目标|看看还差多少。|换手机，什么都不丢|登录后数据就回来了。", "f": "语音记账|支出和收入|地点和商店|支付方式|搜索|恢复已删除|每月预算|图表|日到年的余额|消费日历|分类汇总|价格比较|购物篮实时合计|语音购物清单|社区优惠|在市场发布|多个账户|转账和记录|收入来源|自定义分类|语音笔记|计算器|储蓄目标|月份对比|PDF 和 CSV 报告|无限交易|一键备份|多设备同步|60 多个国家和货币|深色模式|仅您可见|随时删除账户"}};
+Object.values(PRE).forEach(x=>["u","s","c","f"].forEach(k=>{ x[k]=x[k].split("|"); }));
+const preOf = (code) => PRE[baseOf(code)] || PRE.en;
+const isRtlLang = (code) => ["ar","ur"].includes(baseOf(code));
+const SPEECH = {ar:"ar-SA",en:"en-US",ur:"ur-PK",hi:"hi-IN",zh:"zh-CN",fr:"fr-FR",tl:"fil-PH",id:"id-ID",bn:"bn-BD",tr:"tr-TR",ms:"ms-MY",it:"it-IT",es:"es-ES",de:"de-DE",pt:"pt-BR",ru:"ru-RU",nl:"nl-NL",pl:"pl-PL",ro:"ro-RO",th:"th-TH",vi:"vi-VN",ko:"ko-KR",ja:"ja-JP",sw:"sw-KE",am:"am-ET"};
+const speechLang = (code) => SPEECH[baseOf(code)] || "en-US";
+const isoOf = (flag) => [...flag].map(c=>String.fromCharCode(c.codePointAt(0)-127397)).join("");
+// نخمّن لغة المستخدم وبلده من إعدادات جهازه
+const guessLang = () => {
+  for(const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language||"en"])) {
+    const [b, ...rest] = l.split("-"), base = b.toLowerCase()==="fil" ? "tl" : b.toLowerCase(), iso = (rest.pop()||"").toUpperCase();
+    const list = LANGUAGES.filter(x=>baseOf(x.code)===base);
+    if(list.length) return (list.find(x=>isoOf(x.flag)===iso) || (base==="en" ? LANGUAGES.find(x=>x.code==="en_us") : list[0])).code;
+  }
+  return "en_us";
+};
+const startLang = () => {
+  const saved = localStorage.getItem("hs_lang");
+  if(saved && LANGUAGES.some(l=>l.code===saved)) return saved;
+  return localStorage.getItem("hs_lang_set") ? "ar" : guessLang();   // المستخدمون السابقون كانت واجهتهم عربية دائمًا
+};
+
+// ══ اختيار اللغة ══ أول شاشة في التطبيق، وتُفتح أيضًا من زر اللغة قبل التسجيل
+function LangGate({current, onPick}) {
+  const [base, setBase] = useState(null);      // بعد اختيار لغة لها عدة بلدان
+  const h = React.createElement, now = LANGUAGES.find(l=>l.code===current), P = preOf(base||current).u;
+  const first = (code) => LANGUAGES.find(l=>baseOf(l.code)===code);
+  const ready = Object.keys(PRE), more = [...new Set(LANGUAGES.map(l=>baseOf(l.code)))].filter(b=>!PRE[b]);
+  const pick = (b) => { const list = LANGUAGES.filter(l=>baseOf(l.code)===b); if(list.length===1) onPick(list[0].code); else { setBase(b); window.scrollTo(0,0); } };
+  const tile = {display:"flex",alignItems:"center",gap:10,minHeight:56,padding:"10px 14px",borderRadius:16,border:"1px solid rgba(255,255,255,0.3)",background:"rgba(255,255,255,0.13)",color:"#fff",cursor:"pointer",fontFamily:"inherit",fontSize:16,fontWeight:700,textAlign:"start",width:"100%"};
+  const grid = {display:"grid",gridTemplateColumns:"1fr 1fr",gap:10};
+  const rtl = isRtlLang(base||current);
+  return h('div', {dir:rtl?"rtl":"ltr",style:{minHeight:"100vh",background:"linear-gradient(165deg,#172f4f 0%,#1D4ED8 120%)",color:"#fff",padding:"28px 20px 40px",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif"}},
+    h('div', {style:{maxWidth:440,margin:"0 auto"}},
+      !base ? h(React.Fragment, null,
+        h('div', {style:{textAlign:"center",marginBottom:22}},
+          h('div', {style:{fontSize:58,lineHeight:1.2}}, "🌾"),
+          h('div', {style:{fontSize:28,fontWeight:900,color:"#F5D76E"}}, "Ghallah · غلة"),
+          h('div', {dir:"ltr",style:{fontSize:16,color:"#dbeafe",marginTop:8,fontWeight:600}}, "Hello · أهلًا · Ciao · Hola · नमस्ते · 你好")),
+        h('button', {onClick:()=>onPick(current), lang:baseOf(current), style:{width:"100%",background:"#F5D76E",color:"#1a1a2e",border:"none",borderRadius:20,padding:"18px 20px",cursor:"pointer",fontFamily:"inherit",display:"flex",alignItems:"center",gap:14,textAlign:"start",marginBottom:28}},
+          h('span', {style:{fontSize:38,lineHeight:1}}, now.flag),
+          h('span', {style:{flex:1}},
+            h('span', {style:{display:"block",fontSize:19,fontWeight:900}}, P[52]),
+            h('span', {style:{display:"block",fontSize:14,fontWeight:600,marginTop:2}}, now.country, " · ", now.currencyCode)),
+          h('span', {"aria-hidden":"true",style:{fontSize:24,fontWeight:900}}, rtl?"←":"→")),
+        h('h1', {style:{fontSize:20,fontWeight:900,marginBottom:12}}, "🌐 ", P[53]),
+        h('div', {style:grid}, ready.map(b=>h('button', {key:b,lang:b,dir:isRtlLang(b)?"rtl":"ltr",onClick:()=>pick(b),"aria-current":b===baseOf(current)?"true":undefined,style:{...tile,...(b===baseOf(current)?{border:"2px solid #F5D76E"}:{})}}, h('span',{style:{fontSize:24}},first(b).flag), first(b).label))),
+        h('div', {style:{fontSize:14,color:"#dbeafe",margin:"24px 0 12px",fontWeight:700}}, "More countries · English interface"),
+        h('div', {style:grid}, more.map(b=>h('button', {key:b,dir:"ltr",onClick:()=>pick(b),style:{...tile,fontSize:14,background:"rgba(255,255,255,0.07)"}}, h('span',{style:{fontSize:22}},first(b).flag), h('span',null,first(b).label)))))
+      : h(React.Fragment, null,
+        h('button', {onClick:()=>setBase(null),style:{background:"none",border:"none",color:"#fff",fontSize:16,fontWeight:700,padding:"10px 0",minHeight:44,cursor:"pointer",fontFamily:"inherit"}}, rtl?"→ ":"← ", P[11]),
+        h('h1', {style:{fontSize:22,fontWeight:900,margin:"10px 0 16px"}}, P[54]),
+        h('div', {style:grid}, LANGUAGES.filter(l=>baseOf(l.code)===base).map(l=>h('button', {key:l.code,onClick:()=>onPick(l.code),style:tile}, h('span',{style:{fontSize:26}},l.flag), h('span',null, h('span',{style:{display:"block",fontSize:15}},l.country), h('span',{style:{display:"block",fontSize:13,color:"#dbeafe",fontWeight:600}},l.currencyCode))))))));
+}
 
 // Payments
 const MOYASAR_PK_LIVE = "pk_live_afTWgrL3y9ZfJnqwXWijVzD3K55moVcW1knnT5ZY";
@@ -434,7 +500,7 @@ const watchDarkText = () => {
 };
 
 const AUTH_INPUT = {width:"100%",boxSizing:"border-box",background:"#f8fafc",border:"1px solid #cbd5e1",borderRadius:12,padding:"12px 14px",fontSize:16,color:"#1e3a5f",fontFamily:"inherit"};
-function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
+function AuthScreen({authScreen, setAuthScreen, lang, onLang}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -442,69 +508,71 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
-  const savedLang = localStorage.getItem("ghallah_landing_lang") || "ar";
-  const isAr = savedLang === "ar";
+  const u = preOf(lang).u, rtl = isRtlLang(lang), back = rtl?"→ ":"← ";
 
   const handleLogin = async () => {
-    if(!email || !password) { setError(isAr?"يرجى إدخال البريد وكلمة المرور":"Please enter email and password"); return; }
+    if(!email || !password) { setError(u[40]); return; }
     setLoading(true); setError("");
     try {
       await auth.signInWithEmailAndPassword(email, password);
     } catch(e) {
       const msgs = {
-        "auth/user-not-found": isAr?"البريد الإلكتروني غير مسجل":"Email not found",
-        "auth/invalid-credential": isAr?"البريد أو كلمة المرور غير صحيحة":"Wrong email or password",
-        "auth/invalid-login-credentials": isAr?"البريد أو كلمة المرور غير صحيحة":"Wrong email or password",
-        "auth/network-request-failed": isAr?"تحقق من اتصالك بالإنترنت":"Check your connection",
-        "auth/wrong-password": isAr?"كلمة المرور غير صحيحة":"Wrong password",
-        "auth/invalid-email": isAr?"البريد الإلكتروني غير صحيح":"Invalid email",
-        "auth/too-many-requests": isAr?"محاولات كثيرة، حاول لاحقاً":"Too many attempts, try later",
+        "auth/user-not-found": u[42],
+        "auth/invalid-credential": u[42],
+        "auth/invalid-login-credentials": u[42],
+        "auth/network-request-failed": u[47],
+        "auth/wrong-password": u[42],
+        "auth/invalid-email": u[44],
+        "auth/too-many-requests": u[46],
       };
-      setError(msgs[e.code] || (isAr?"خطأ في تسجيل الدخول":"Login error"));
+      setError(msgs[e.code] || (u[48]));
     }
     setLoading(false);
   };
 
   const handleRegister = async () => {
-    if(!email || !password || !name) { setError(isAr?"يرجى إدخال جميع البيانات":"Please fill all fields"); return; }
-    if(password.length < 6) { setError(isAr?"كلمة المرور يجب أن تكون 6 أحرف على الأقل":"Password must be at least 6 characters"); return; }
-    if(!agree) { setError(isAr?"يرجى تأكيد العمر والموافقة على الشروط":"Please confirm your age and accept the terms"); return; }
+    if(!email || !password || !name) { setError(u[40]); return; }
+    if(password.length < 6) { setError(u[45]); return; }
+    if(!agree) { setError(u[41]); return; }
     setLoading(true); setError("");
     try {
       const cred = await auth.createUserWithEmailAndPassword(email, password);
       await cred.user.updateProfile({displayName: name});
     } catch(e) {
       const msgs = {
-        "auth/email-already-in-use": isAr?"البريد الإلكتروني مسجل مسبقاً":"Email already registered",
-        "auth/invalid-email": isAr?"البريد الإلكتروني غير صحيح":"Invalid email",
-        "auth/weak-password": isAr?"كلمة المرور ضعيفة":"Password too weak",
+        "auth/email-already-in-use": u[43],
+        "auth/invalid-email": u[44],
+        "auth/weak-password": u[45],
       };
-      setError(msgs[e.code] || (isAr?"خطأ في إنشاء الحساب":"Registration error"));
+      setError(msgs[e.code] || (u[48]));
     }
     setLoading(false);
   };
 
   const handleForgot = async () => {
-    if(!email) { setError(isAr?"يرجى إدخال بريدك الإلكتروني":"Please enter your email"); return; }
+    if(!email) { setError(u[40]); return; }
     setLoading(true); setError("");
     try {
       await auth.sendPasswordResetEmail(email);
-      setSuccess(isAr?"تم إرسال رابط الاستعادة لبريدك":"Reset link sent to your email");
+      setSuccess(u[49]);
     } catch(e) {
-      setError(isAr?"خطأ في إرسال البريد":"Error sending email");
+      setError(u[48]);
     }
     setLoading(false);
   };
 
   return React.createElement('div', {
-    dir:isAr?"rtl":"ltr",
+    dir:rtl?"rtl":"ltr",lang:baseOf(lang),
     style:{minHeight:"100vh",background:"#f7f8fc",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"24px",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif"}
   }
+    // تغيير اللغة
+    , React.createElement('button', {onClick:onLang,style:{background:"#ffffff",border:"2px solid #1D4ED8",color:"#1D4ED8",borderRadius:14,padding:"10px 18px",minHeight:44,fontSize:16,fontWeight:800,fontFamily:"inherit",cursor:"pointer",marginBottom:20}}, "🌐 ", LANGUAGES.find(l=>l.code===lang).label, " ▾")
+
     // Logo
     , React.createElement('div', {style:{textAlign:"center",marginBottom:32}}
       , React.createElement('div', {style:{fontSize:64,marginBottom:8}}, "🌾")
       , React.createElement('div', {style:{fontSize:28,fontWeight:900,background:"linear-gradient(135deg,#D4AF37,#F5D76E,#B8860B)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}, "غلة · Ghallah")
-      , React.createElement('div', {style:{fontSize:14,color:"#4b5563",marginTop:4}}, isAr?"تتبع إنفاقك بذكاء":"Track your spending smartly")
+      , React.createElement('div', {style:{fontSize:14,color:"#4b5563",marginTop:4}}, u[0])
     )
 
     // Card
@@ -518,46 +586,46 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
             background:authScreen===s?"#1D4ED8":"#ffffff",
             color:authScreen===s?"#ffffff":"#1D4ED8",
             boxShadow:"0 1px 4px rgba(0,0,0,0.12)",transition:"all 0.2s"}}
-        , s==="login"?(isAr?"تسجيل الدخول":"Login"):(isAr?"إنشاء حساب":"Register")
+        , s==="login"?(u[22]):(u[23])
       ))
     )
 
     // Name field (register only)
     , authScreen==="register" && React.createElement('div', {style:{marginBottom:14}}
-      , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:6}}, isAr?"الاسم":"Full Name")
-      , React.createElement('input', {style:AUTH_INPUT,placeholder:isAr?"اسمك الكامل":"Your full name",value:name,onChange:e=>setName(e.target.value),autoComplete:"name"})
+      , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:6}}, u[24])
+      , React.createElement('input', {style:AUTH_INPUT,placeholder:u[25],value:name,onChange:e=>setName(e.target.value),autoComplete:"name"})
     )
 
     // Email
     , React.createElement('div', {style:{marginBottom:14}}
-      , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:6}}, isAr?"البريد الإلكتروني":"Email")
+      , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:6}}, u[26])
       , React.createElement('input', {style:AUTH_INPUT,type:"email",placeholder:"example@email.com",value:email,onChange:e=>setEmail(e.target.value),autoComplete:"email",dir:"ltr"})
     )
 
     // Password
     , authScreen!=="forgot" && React.createElement('div', {style:{marginBottom:8}}
-      , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:6}}, isAr?"كلمة المرور":"Password")
-      , React.createElement('input', {style:AUTH_INPUT,type:"password",placeholder:isAr?"6 أحرف على الأقل":"At least 6 characters",value:password,onChange:e=>setPassword(e.target.value),autoComplete:authScreen==="login"?"current-password":"new-password",dir:"ltr"})
+      , React.createElement('div', {style:{fontSize:13,color:"#4b5563",marginBottom:6}}, u[27])
+      , React.createElement('input', {style:AUTH_INPUT,type:"password",placeholder:u[28],value:password,onChange:e=>setPassword(e.target.value),autoComplete:authScreen==="login"?"current-password":"new-password",dir:"ltr"})
     )
 
     // تأكيد العمر والموافقة (عند إنشاء الحساب فقط)
     , authScreen==="register" && React.createElement('div', {style:{display:"flex",alignItems:"flex-start",gap:10,margin:"14px 0 16px"}}
       , React.createElement('input', {id:"agree",type:"checkbox",checked:agree,onChange:e=>{setAgree(e.target.checked);setError("");},style:{width:22,height:22,flexShrink:0,marginTop:2,accentColor:"#1D4ED8",cursor:"pointer"}})
       , React.createElement('div', {style:{fontSize:14,color:"#1e3a5f",lineHeight:1.8}}
-        , React.createElement('label', {htmlFor:"agree",style:{cursor:"pointer"}}, isAr?"عمري 13 عامًا أو أكثر، وأوافق على ":"I am 13 or older and I agree to the ")
-        , React.createElement('a', {href:"/terms.html",target:"_blank",rel:"noopener",style:{color:"#1d4ed8",fontWeight:700}}, isAr?"شروط الاستخدام":"Terms of Service")
-        , isAr?" و":" and "
-        , React.createElement('a', {href:"/privacy.html",target:"_blank",rel:"noopener",style:{color:"#1d4ed8",fontWeight:700}}, isAr?"سياسة الخصوصية":"Privacy Policy"))
+        , React.createElement('label', {htmlFor:"agree",style:{cursor:"pointer"}}, u[38]+" ")
+        , React.createElement('a', {href:"/terms.html",target:"_blank",rel:"noopener",style:{color:"#1d4ed8",fontWeight:700}}, u[7])
+        , u[39]
+        , React.createElement('a', {href:"/privacy.html",target:"_blank",rel:"noopener",style:{color:"#1d4ed8",fontWeight:700}}, u[9]))
     )
 
     // Forgot link
     , authScreen==="login" && React.createElement('div', {style:{textAlign:"end",marginBottom:16}}
-      , React.createElement('button', {onClick:()=>{setAuthScreen("forgot");setError("");setSuccess("");},style:{background:"none",border:"none",color:"#1d4ed8",fontSize:13,cursor:"pointer",fontFamily:"inherit"}}, isAr?"نسيت كلمة المرور؟":"Forgot password?")
+      , React.createElement('button', {onClick:()=>{setAuthScreen("forgot");setError("");setSuccess("");},style:{background:"none",border:"none",color:"#1d4ed8",fontSize:13,cursor:"pointer",fontFamily:"inherit"}}, u[29])
     )
 
     // Forgot screen
     , authScreen==="forgot" && React.createElement('div', {style:{marginBottom:16}}
-      , React.createElement('div', {style:{fontSize:14,color:"#4b5563",marginBottom:16,lineHeight:1.6}}, isAr?"أدخل بريدك الإلكتروني وسنرسل لك رابط استعادة كلمة المرور":"Enter your email and we'll send you a password reset link")
+      , React.createElement('div', {style:{fontSize:14,color:"#4b5563",marginBottom:16,lineHeight:1.6}}, u[30])
     )
 
     // Error
@@ -572,23 +640,23 @@ function AuthScreen({authScreen, setAuthScreen, setAuthUser}) {
         disabled: loading,
         style:{width:"100%",background:loading?"#9ca3af":"linear-gradient(135deg,#2563EB,#1D4ED8)",border:"none",color:"white",padding:14,borderRadius:14,cursor:loading?"not-allowed":"pointer",fontSize:15,fontWeight:700,fontFamily:"inherit",marginBottom:12}
       }
-      , loading?(isAr?"جارٍ التحميل...":"Loading...")
-        :authScreen==="login"?(isAr?"تسجيل الدخول":"Login")
-        :authScreen==="register"?(isAr?"إنشاء الحساب":"Create Account")
-        :(isAr?"إرسال رابط الاستعادة":"Send Reset Link")
+      , loading?(u[37])
+        :authScreen==="login"?(u[22])
+        :authScreen==="register"?(u[31])
+        :(u[32])
     )
 
     // دعوة واضحة لإنشاء حساب
     , authScreen==="login" && React.createElement('div', {style:{borderTop:"1px solid #e5e7eb",marginTop:8,paddingTop:16,marginBottom:8,textAlign:"center"}}
-      , React.createElement('div', {style:{fontSize:14,color:"#4b5563",marginBottom:10}}, isAr?"جديد في غلة؟":"New to Ghallah?")
+      , React.createElement('div', {style:{fontSize:14,color:"#4b5563",marginBottom:10}}, u[33])
       , React.createElement('button', {onClick:()=>{setAuthScreen("register");setError("");setSuccess("");},
           style:{width:"100%",background:"#ECFDF5",border:"2px solid #047857",color:"#047857",padding:12,borderRadius:14,cursor:"pointer",fontSize:16,fontWeight:800,fontFamily:"inherit"}}
-        , isAr?"✨ أنشئ حسابك المجاني":"✨ Create your free account")
+        , u[34])
     )
 
     // Back to login from forgot
-    , authScreen==="forgot" && React.createElement('button', {onClick:()=>{setAuthScreen("login");setError("");setSuccess("");},style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:14,cursor:"pointer",fontFamily:"inherit"}}, isAr?"→ العودة لتسجيل الدخول":"← Back to Login")
-    , React.createElement('button', {onClick:()=>setAuthScreen("landing"),style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginTop:8}}, isAr?"→ العودة للصفحة الرئيسية":"← Back to Home")
+    , authScreen==="forgot" && React.createElement('button', {onClick:()=>{setAuthScreen("login");setError("");setSuccess("");},style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:14,cursor:"pointer",fontFamily:"inherit"}}, back+u[35])
+    , React.createElement('button', {onClick:()=>setAuthScreen("landing"),style:{width:"100%",background:"none",border:"none",color:"#4b5563",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginTop:8}}, back+u[36])
     )
   );
 }
@@ -598,19 +666,13 @@ const fullDoc = (page, isRTL) => React.createElement('a', {href:"/"+page+".html"
 
 // ══ جولة المزايا ══ (خارج App حتى لا تعود للبداية عند تحديث الشاشة)
 // لا تُضَف هنا ميزة إلا إذا كانت تعمل فعلاً. pro = للمشتركين
-const TOUR = [
-  { key:"add", ar:["كم صرفت اليوم؟ قلها بصوتك","قل «قهوة 15» وتكتبها غلة عنك."], en:["How much did you spend? Just say it","Say “coffee 15” and Ghallah fills it in."],
-    list:[["🎙️","تسجيل بالصوت","Voice entry"],["💸","مصروف ودخل","Expenses and income"],["📍","المكان والمتجر","Place and store"],["💳","طريقة الدفع","Payment method"],["🔎","بحث في معاملاتك","Search"],["♻️","استعادة المحذوف","Restore deleted"]] },
-  { key:"see", ar:["اعرف أين ذهب راتبك","ميزانيتك أمامك، ويتغيّر لونها كلما اقتربت من الحد."], en:["See where your money went","Your budget in view. It changes colour as you near the limit."],
-    list:[["🎯","ميزانية شهرية","Monthly budget"],["📊","رسوم بيانية","Charts"],["⚖️","رصيد اليوم والشهر والسنة","Daily to yearly balance"],["📅","تقويم المصروفات","Spending calendar"],["📋","ملخص الفئات","Category summary"]] },
-  { key:"shop", ar:["هل السعر غالي؟ غلة تخبرك","تقارن سعرك بمتوسط ما دفعه الآخرون."], en:["Is that price too high? Ghallah tells you","It compares your price with what others paid."],
-    list:[["🏷️","مقارنة الأسعار","Price comparison"],["🧾","جولة تسوق تجمع السلة","Running basket total"],["🛒","قائمة تسوق بالصوت","Voice shopping list"],["🛍️","سوق غلة للتخفيضات","Deals from the community"],["📣","النشر في السوق","Post in the market",1]] },
-  { key:"org", ar:["النقد والبنك في مكان واحد","كل مبلغ له مكان واضح."], en:["Cash and bank in one place","Every amount has its place."],
-    list:[["👛","حسابات متعددة","Multiple accounts"],["↔️","حوالات وسجلها","Transfers and history"],["💰","الإيرادات","Income sources"],["🏷️","فئات على ذوقك","Your own categories"],["📓","ملاحظات بالصوت","Voice notes"],["🧮","حاسبة","Calculator"]] },
-  { key:"goal", ar:["سيارة؟ سفر؟ حدّد الهدف","وشاهد كم بقي لتصل إليه."], en:["A car? A trip? Set the goal","And see how much is left."],
-    list:[["🎯","أهداف الادخار","Savings goals",1],["📈","مقارنة الأشهر","Month comparison",1],["📄","تقارير PDF وCSV","PDF and CSV reports",1],["♾️","معاملات بلا حد","Unlimited transactions",1],["☁️","نسخة احتياطية بضغطة","One-tap backup",1]] },
-  { key:"you", ar:["بدّل جوالك ولا تخسر شيئًا","سجّل دخولك وتعود بياناتك."], en:["Change your phone, lose nothing","Sign in and your data is back."],
-    list:[["🔄","مزامنة بين أجهزتك","Sync across devices"],["🌍","أكثر من 60 دولة وعملة","60+ countries and currencies"],["🌙","وضع ليلي","Dark mode"],["🔒","حساب خاص بك وحدك","Private to your account"],["🗑️","احذف حسابك متى شئت","Delete your account anytime"]] },
+const TOUR = [ // نصوصها في PRE بالترتيب نفسه: [الأيقونة, 1 للمشتركين]
+  {key:"add",icon:"🎙️",from:0,list:[["🎙️", 0], ["💸", 0], ["📍", 0], ["💳", 0], ["🔎", 0], ["♻️", 0]]},
+  {key:"see",icon:"📊",from:6,list:[["🎯", 0], ["📊", 0], ["⚖️", 0], ["📅", 0], ["📋", 0]]},
+  {key:"shop",icon:"🏷️",from:11,list:[["🏷️", 0], ["🧾", 0], ["🛒", 0], ["🛍️", 0], ["📣", 1]]},
+  {key:"org",icon:"👛",from:16,list:[["👛", 0], ["↔️", 0], ["💰", 0], ["🏷️", 0], ["📓", 0], ["🧮", 0]]},
+  {key:"goal",icon:"🎯",from:22,list:[["🎯", 1], ["📈", 1], ["📄", 1], ["♾️", 1], ["☁️", 1]]},
+  {key:"you",icon:"🔄",from:27,list:[["🔄", 0], ["🌍", 0], ["🌙", 0], ["🔒", 0], ["🗑️", 0]]},
 ];
 const TOUR_COUNT = TOUR.reduce((n,c)=>n+c.list.length,0);
 const TOUR_CSS = `
@@ -641,9 +703,9 @@ const TOUR_CSS = `
 @keyframes tin{from{opacity:0;transform:translateY(14px)}}@keyframes tgrow{from{width:0}}@keyframes tup{from{height:0}}
 @media (prefers-reduced-motion:reduce){.tour *{animation:none!important}}
 `;
-function FeatureTour({isRTL, ask, last, onDone, onSkip}) {
-  const [i, setI] = useState(ask ? -1 : 0);            // -1 = سؤال البداية، والأخيرة = كل المزايا
-  const L = (a,b) => isRTL?a:b;
+function FeatureTour({lang, ask, start, last, onDone, onSkip}) {
+  const [i, setI] = useState(ask ? -1 : start||0);            // -1 = سؤال البداية، والأخيرة = كل المزايا
+  const {u, s:sc, c:ct, f:ft} = preOf(lang), isRTL = isRtlLang(lang), nf = x=>x.replace("{n}",TOUR_COUNT);
   const body = useRef(null), x0 = useRef(null);
   const end = TOUR.length, c = TOUR[i];
   const go = (n) => { setI(Math.max(ask?-1:0, Math.min(end, n))); if(body.current) body.current.scrollTop = 0; };
@@ -651,29 +713,29 @@ function FeatureTour({isRTL, ask, last, onDone, onSkip}) {
   const d = (n) => ({className:"tour-in", style:{animationDelay:(0.25+n*0.45)+"s"}});
   const row = (n, a, b, color) => h('div', {...d(n), className:"tour-in tour-row"}, h('span', null, a), h('span', {style:{color:color||"#1e3a5f"},dir:"ltr"}, b));
   const scene = {
-    add: () => [h('div', {key:1,className:"tour-in tour-say",style:{animationDelay:"0.2s"}}, "🎙️ ", L("قهوة 15","Coffee 15")), h(React.Fragment,{key:2}, row(2, L("☕ قهوة","☕ Coffee"), "−15", "#b91c1c")), h(React.Fragment,{key:3}, row(3, L("💼 راتب","💼 Salary"), "+8,000", "#166534"))],
-    see: () => [h('div', {key:1,style:{display:"flex",justifyContent:"space-between",fontSize:15,fontWeight:800}}, h('span',null,L("ميزانية الشهر","This month's budget")), h('span',{style:{color:"#92400e"}},"82%")), h('div', {key:2,className:"tour-track",style:{"--w":"82%","--c":"#f59e0b"}}, h('b')), h('div', {key:3,className:"tour-cols"}, [38,62,45,92,55,74].map((v,n)=>h('b',{key:n,style:{"--h":v+"%",animationDelay:(0.5+n*0.1)+"s",background:v>90?"#f59e0b":"#1D4ED8"}})))],
-    shop: () => [h(React.Fragment,{key:1}, row(0, L("🥛 حليب","🥛 Milk"), "7.50")), h('div', {key:2,...d(1),className:"tour-in tour-row",style:{animationDelay:"0.8s",background:"#fff7ed",color:"#9a3412"}}, h('span',null,L("أغلى من المتوسط","Above average")), h('span',{dir:"ltr"},"+15%")), h('div', {key:3,className:"tour-in tour-row",style:{animationDelay:"1.3s",background:"#1e3a5f",color:"#fff"}}, h('span',null,L("🧾 مجموع السلة","🧾 Basket total")), h('span',null,"64.25"))],
-    org: () => [h(React.Fragment,{key:1}, row(0, L("💵 نقد","💵 Cash"), "650")), h(React.Fragment,{key:2}, row(1, L("🏦 بنك","🏦 Bank"), "4,200")), h('div', {key:3,className:"tour-in",style:{animationDelay:"1.2s",textAlign:"center",fontSize:15,fontWeight:800,color:"#1D4ED8"}}, L("↔️ حوّل بينهما بضغطة","↔️ Move money in a tap"))],
-    goal: () => [h('div', {key:1,style:{display:"flex",justifyContent:"space-between",fontSize:17,fontWeight:800}}, h('span',null,L("✈️ رحلة العائلة","✈️ Family trip")), h('span',{style:{color:"#166534"}},"68%")), h('div', {key:2,className:"tour-track",style:{"--w":"68%","--c":"#059669"}}, h('b')), h('div', {key:3,className:"tour-in",style:{animationDelay:"1s",fontSize:15,color:"#4b5563",fontWeight:700}}, L("بقي 1,600 من 5,000","1,600 left of 5,000"))],
-    you: () => [h('div', {key:1,style:{display:"flex",alignItems:"center",justifyContent:"center",gap:18,fontSize:46}}, h('span',null,"📱"), h('span',{className:"tour-in",style:{fontSize:28,animationDelay:"0.4s"}},"🔄"), h('span',{className:"tour-in",style:{animationDelay:"0.8s"}},"💻")), h('div', {key:2,className:"tour-in",style:{animationDelay:"1.2s",textAlign:"center",fontSize:16,fontWeight:800,color:"#166534"}}, L("✓ بياناتك نفسها على الجهازين","✓ The same data on both"))],
+    add: () => [h('div', {key:1,className:"tour-in tour-say",style:{animationDelay:"0.2s"}}, "🎙️ ", sc[0], " 15"), h(React.Fragment,{key:2}, row(2, "☕ "+sc[0], "−15", "#b91c1c")), h(React.Fragment,{key:3}, row(3, "💼 "+sc[1], "+2,500", "#166534"))],
+    see: () => [h('div', {key:1,style:{display:"flex",justifyContent:"space-between",gap:10,fontSize:15,fontWeight:800}}, h('span',null,sc[2]), h('span',{style:{color:"#92400e"}},"82%")), h('div', {key:2,className:"tour-track",style:{"--w":"82%","--c":"#f59e0b"}}, h('b')), h('div', {key:3,className:"tour-cols"}, [38,62,45,92,55,74].map((v,n)=>h('b',{key:n,style:{"--h":v+"%",animationDelay:(0.5+n*0.1)+"s",background:v>90?"#f59e0b":"#1D4ED8"}})))],
+    shop: () => [h(React.Fragment,{key:1}, row(0, "🥛 "+sc[3], "7.50")), h('div', {key:2,className:"tour-in tour-row",style:{animationDelay:"0.8s",background:"#fff7ed",color:"#9a3412"}}, h('span',null,sc[4]), h('span',{dir:"ltr"},"+15%")), h('div', {key:3,className:"tour-in tour-row",style:{animationDelay:"1.3s",background:"#1e3a5f",color:"#fff"}}, h('span',null,"🧾 ",sc[5]), h('span',null,"64.25"))],
+    org: () => [h(React.Fragment,{key:1}, row(0, "💵 "+sc[6], "650")), h(React.Fragment,{key:2}, row(1, "🏦 "+sc[7], "4,200")), h('div', {key:3,className:"tour-in",style:{animationDelay:"1.2s",textAlign:"center",fontSize:15,fontWeight:800,color:"#1D4ED8"}}, "↔️ ", sc[8])],
+    goal: () => [h('div', {key:1,style:{display:"flex",justifyContent:"space-between",gap:10,fontSize:17,fontWeight:800}}, h('span',null,"✈️ ",sc[9]), h('span',{style:{color:"#166534"}},"68%")), h('div', {key:2,className:"tour-track",style:{"--w":"68%","--c":"#059669"}}, h('b')), h('div', {key:3,className:"tour-in",style:{animationDelay:"1s",fontSize:15,color:"#4b5563",fontWeight:700}}, sc[10])],
+    you: () => [h('div', {key:1,style:{display:"flex",alignItems:"center",justifyContent:"center",gap:18,fontSize:46}}, h('span',null,"📱"), h('span',{className:"tour-in",style:{fontSize:28,animationDelay:"0.4s"}},"🔄"), h('span',{className:"tour-in",style:{animationDelay:"0.8s"}},"💻")), h('div', {key:2,className:"tour-in",style:{animationDelay:"1.2s",textAlign:"center",fontSize:16,fontWeight:800,color:"#166534"}}, "✓ ", sc[11])],
   };
-  const feat = (f,n) => h('div', {key:n,className:"tour-f"}, h('span',null,f[0]), h('span',null, L(f[1],f[2]), f[3]?h('span',{className:"tour-pro"},"PRO"):null));
+  const feat = (f,n) => h('div', {key:n,className:"tour-f"}, h('span',null,f[0]), h('span',null, ft[n], f[1]?h('span',{className:"tour-pro"},"PRO"):null));
   const swipe = { onTouchStart:e=>{ x0.current=[e.touches[0].clientX,e.touches[0].clientY]; }, onTouchEnd:e=>{ if(!x0.current) return; const dx=e.changedTouches[0].clientX-x0.current[0], dy=e.changedTouches[0].clientY-x0.current[1]; x0.current=null; if(Math.abs(dx)>60 && Math.abs(dx)>2*Math.abs(dy) && i>=0){ const fwd=isRTL?dx>0:dx<0; if(fwd ? i<end : i>0) go(i+(fwd?1:-1)); } } };
-  return h('div', {className:"tour",dir:isRTL?"rtl":"ltr",role:"dialog","aria-label":L("جولة المزايا","Feature tour")}, h('style',null,TOUR_CSS),
-    i>=0 && h('div', {className:"tour-top"}, h('div', {className:"tour-bars"}, TOUR.concat(0).map((_,n)=>h('i',{key:n,className:n<=i?"on":""}))), h('button', {className:"tour-skip",onClick:onSkip}, L("تخطي","Skip"))),
+  return h('div', {className:"tour",dir:isRTL?"rtl":"ltr",role:"dialog",lang:baseOf(lang),"aria-label":nf(u[1])}, h('style',null,TOUR_CSS),
+    i>=0 && h('div', {className:"tour-top"}, h('div', {className:"tour-bars"}, TOUR.concat(0).map((_,n)=>h('i',{key:n,className:n<=i?"on":""}))), h('button', {className:"tour-skip",onClick:onSkip}, u[10])),
     h('div', {className:"tour-body",ref:body,key:i,...swipe},
       i===-1 ? h('div', {style:{minHeight:"100%",display:"flex",flexDirection:"column",justifyContent:"center",textAlign:"center",padding:"20px 0"}},
           h('div',{className:"tour-in",style:{fontSize:76}},"🌾"),
-          h('h2',null,L("أهلًا بك في غلة","Welcome to Ghallah")),
-          h('p',{style:{marginBottom:0}},L(`فيها ${TOUR_COUNT} ميزة تساعدك على مالك. تحب تشوفها في دقيقة؟`,`${TOUR_COUNT} features to help with your money. Want to see them in a minute?`)))
+          h('h2',null,u[17]),
+          h('p',{style:{marginBottom:0}},nf(u[18])))
       : i===end ? h('div',null,
-          h('h2',null,L("هذه غلة كلها","That is all of Ghallah")),
-          h('p',null,L("المزايا التي عليها PRO للمشتركين، والباقي مجاني حتى 30 معاملة في الشهر.","PRO features need a subscription. The rest is free, up to 30 transactions a month.")),
+          h('h2',null,u[15]),
+          h('p',null,u[16]),
           h('div',{className:"tour-list"}, TOUR.flatMap(c=>c.list).map(feat)))
-      : h('div',null, h('div',{className:"tour-scene","aria-hidden":"true"}, scene[c.key]()), h('h2',null,L(c.ar[0],c.en[0])), h('p',null,L(c.ar[1],c.en[1])), h('div',{className:"tour-list"}, c.list.map(feat)))),
-    i===-1 ? h('div',{className:"tour-nav",style:{flexDirection:"column"}}, h('button',{className:"tour-main",onClick:()=>go(0)},L("شاهد المزايا","Show me")), h('button',{className:"tour-alt",onClick:onSkip},L("تخطي وابدأ الآن","Skip and start")))
-    : h('div',{className:"tour-nav"}, i>0 && h('button',{className:"tour-alt",onClick:()=>go(i-1)},L("السابق","Back")), h('button',{className:"tour-main",onClick:()=>i===end?onDone():go(i+1)}, i===end?last:i===end-1?L("كل المزايا","All features"):L("التالي","Next"))));
+      : h('div',null, h('div',{className:"tour-scene","aria-hidden":"true"}, scene[c.key]()), h('h2',null,ct[i*2]), h('p',null,ct[i*2+1]), h('div',{className:"tour-list"}, c.list.map((x,n)=>feat(x,c.from+n))))),
+    i===-1 ? h('div',{className:"tour-nav",style:{flexDirection:"column"}}, h('button',{className:"tour-main",onClick:()=>go(0)},u[19]), h('button',{className:"tour-alt",onClick:onSkip},u[20]))
+    : h('div',{className:"tour-nav"}, i>0 && h('button',{className:"tour-alt",onClick:()=>go(i-1)},u[11]), h('button',{className:"tour-main",onClick:()=>i===end?onDone():go(i+1)}, i===end?last:i===end-1?u[13]:u[12])));
 }
 
 // ══ حذف الحساب ══ (خارج App حتى لا يفقد ما كُتب فيه عند تحديث الشاشة)
@@ -782,9 +844,10 @@ function App() {
   const _save = (key,val) => { try{ localStorage.setItem(key, _enc(JSON.stringify(val))); }catch(e){} };
   const _load = (key,def) => { try{ const v=localStorage.getItem(key); return v?JSON.parse(_dec(v)):def; }catch(e){ return def; } };
 
-  const [langCode, setLangCode] = useState("ar");
-  const [t, setT] = useState(T.ar);
-  const [langInfo, setLangInfo] = useState(LANGUAGES[0]);
+  const [langCode, setLangCode] = useState(startLang);
+  const t = T[langCode] || T.en;
+  const langInfo = LANGUAGES.find(l=>l.code===langCode);
+  useEffect(()=>{ document.documentElement.lang = baseOf(langCode); },[langCode]);
   const [expenses, setExpenses] = useState(initExpenses);
   const [notes, setNotes] = useState([]);
   const [deleted, setDeleted] = useState([]);
@@ -812,12 +875,11 @@ function App() {
   const [showMoyasar, setShowMoyasar] = useState(false);
   const [moyasarPlan, setMoyasarPlan] = useState("monthly");
   const [publicPage, setPublicPage] = useState(null);
-  const [showTour, setShowTour] = useState(false); // جولة المزايا قبل الدخول
+  const [showTour, setShowTour] = useState(null); // جولة المزايا قبل الدخول
   const [showDelete, setShowDelete] = useState(false);
   const [deletedDone, setDeletedDone] = useState(false);
   const gone = useRef(null); // حساب قيد الحذف: لا يُحفظ ولا يُزامَن
-  const [landingLang, setLandingLang] = useState("ar"); // ar | en
-  const authIsAr = landingLang === "ar";
+  const landingLang = baseOf(langCode)==="ar" ? "ar" : "en"; // الشروط والخصوصية متوفرة بالعربية والإنجليزية
   const [communityAlert, setCommunityAlert] = useState(null);
   const [authScreen, setAuthScreen] = useState("landing"); // landing | login | register | forgot
   const [showLimitAlert, setShowLimitAlert] = useState(false);
@@ -844,10 +906,8 @@ function App() {
   const currency = langInfo.currency;
 
   const changeLang = (code) => {
-    const info = LANGUAGES.find(l=>l.code===code);
     setLangCode(code);
-    setLangInfo(info);
-    setT(T[code] || T.en);
+    try{ localStorage.setItem("hs_lang", code); localStorage.setItem("hs_lang_set","1"); }catch(e){}
     setShowLangPicker(false);
     notify("✅");
   };
@@ -981,9 +1041,8 @@ function App() {
   const startVoice = () => {
     setInputMode("voice"); setIsListening(true);
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    const langMap={ar:"ar-SA",en:"en-US",ur:"ur-PK",hi:"hi-IN",zh:"zh-CN",fr:"fr-FR",tl:"fil-PH",id:"id-ID",bn:"bn-BD",ne:"ne-NP",tr:"tr-TR",ms:"ms-MY"};
     if(SR){
-      const r=new SR(); r.lang=langMap[langCode]||"en-US";
+      const r=new SR(); r.lang=speechLang(langCode);
       r.onresult=e=>{
         const transcript = e.results[0][0].transcript;
         const parsed = parseVoiceAmount(transcript);
@@ -2158,7 +2217,7 @@ function App() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if(!SR) { notify("⚠️ " + (isRTL?"المتصفح لا يدعم التسميع":"Browser doesn't support voice")); return; }
       const r = new SR();
-      r.lang = langCode==="ar"||langCode.startsWith("ar_")?"ar-SA":langCode==="fr"?"fr-FR":langCode==="de"?"de-DE":langCode==="es"||langCode.startsWith("es_")?"es-ES":langCode==="pt_br"?"pt-BR":langCode==="ru"?"ru-RU":"en-US";
+      r.lang = speechLang(langCode);
       r.continuous = false;
       r.interimResults = false;
       setIsListeningNote(true);
@@ -2226,7 +2285,7 @@ function App() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if(!SR) { notify("⚠️ " + (isRTL?"المتصفح لا يدعم التسميع":"Voice not supported")); return; }
       const r = new SR();
-      r.lang = langCode.startsWith("ar")?"ar-SA":"en-US";
+      r.lang = speechLang(langCode);
       r.continuous = false;
       setIsListening(true);
       r.onresult = e => { addItem(e.results[0][0].transcript); setIsListening(false); };
@@ -3807,7 +3866,7 @@ function App() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if(!SR) { notify("⚠️ "+(isRTL?"الصوت غير مدعوم":"Voice not supported")); return; }
       const r = new SR();
-      r.lang = langCode.startsWith("ar")?"ar-SA":"en-US";
+      r.lang = speechLang(langCode);
       r.continuous = false;
       setIsListening(true);
       r.onresult = e => {
@@ -4009,10 +4068,37 @@ function App() {
     );
   }
 
+  // ── اختيار اللغة: قبل كل شيء في أول فتح ──
+  if (showLangFirst) return React.createElement(LangGate, {current:langCode, onPick:code=>{ changeLang(code); setShowLangFirst(false); window.scrollTo(0,0); }});
+
   // ── AUTH SCREEN ──
   if (!authUser && typeof auth !== "undefined") {
     const SloganCarousel = () => {
       const allSlogans = {
+        it: [
+          { text: "Scopri dove vanno i tuoi soldi", icon: "🔍", sub: "Spese di oggi" },
+          { text: "Il budget prima delle sorprese", icon: "📊", sub: "Spese del mese" },
+          { text: "Il tuo portafoglio ti ringrazierà", icon: "💰", sub: "Spese dell'anno" },
+          { text: "Compra meglio, spendi meno", icon: "🛒", sub: "Ogni giorno" },
+        ],
+        pt: [
+          { text: "Saiba para onde foi seu dinheiro", icon: "🔍", sub: "Gastos de hoje" },
+          { text: "Planeje antes que falte", icon: "📊", sub: "Gastos do mês" },
+          { text: "Seu bolso vai agradecer", icon: "💰", sub: "Gastos do ano" },
+          { text: "Compre melhor, gaste menos", icon: "🛒", sub: "Sempre" },
+        ],
+        zh: [
+          { text: "看清钱花到哪里去了", icon: "🔍", sub: "今日支出" },
+          { text: "先做预算，再花钱", icon: "📊", sub: "本月支出" },
+          { text: "您的钱包会感谢您", icon: "💰", sub: "全年支出" },
+          { text: "聪明购物，理性消费", icon: "🛒", sub: "每一天" },
+        ],
+        bn: [
+          { text: "জানুন টাকা কোথায় গেল", icon: "🔍", sub: "আজকের খরচ" },
+          { text: "আগে বাজেট, পরে খরচ", icon: "📊", sub: "মাসের খরচ" },
+          { text: "পকেট আপনাকে ধন্যবাদ দেবে", icon: "💰", sub: "বছরের খরচ" },
+          { text: "বুঝে কিনুন, কম খরচ করুন", icon: "🛒", sub: "সবসময়" },
+        ],
         ar: [
           { text: "إعرف وين راحت فلوسك", icon: "🔍", sub: "مصاريف اليوم" },
           { text: "حاسب قبل المحاسب", icon: "📊", sub: "مصاريف الشهر" },
@@ -4111,145 +4197,41 @@ function App() {
               transition:"all 0.3s"
             }}))
         )
-        , React.createElement('div', {style:{fontSize:12, color:"#dbeafe", marginTop:8}}, isRTL?"اضغط للتالي ›":"Tap for next ›")
       );
     };
 
-    if (authScreen === "landing" && showTour) {
-      const seen = () => { localStorage.setItem("hs_onboarded","1"); setShowOnboarding(false); setShowTour(false); };
-      const ar = landingLang !== "en";
-      return React.createElement(FeatureTour, {isRTL:ar, last:ar?"أنشئ حسابك المجاني":"Create my free account", onSkip:seen, onDone:()=>{ seen(); setAuthScreen("register"); }});
+    const P = preOf(langCode), rtl = isRtlLang(langCode);
+    if (authScreen === "landing" && showTour !== null) {
+      const seen = () => { localStorage.setItem("hs_onboarded","1"); setShowOnboarding(false); setShowTour(null); };
+      return React.createElement(FeatureTour, {lang:langCode, start:showTour, last:P.u[14], onSkip:seen, onDone:()=>{ seen(); setAuthScreen("register"); }});
     }
 
     if (authScreen === "landing") {
-      return React.createElement('div', {dir:landingLang==="en"?"ltr":"rtl",style:{minHeight:"100vh",background:"linear-gradient(160deg,#1e3a5f 0%,#1D4ED8 100%)",display:"flex",flexDirection:"column",alignItems:"center",padding:"32px 24px",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif"}}
-        , React.createElement('div', {style:{textAlign:"center",marginBottom:24}}
-          , React.createElement('div', {style:{fontSize:72,marginBottom:8}}, "🌾")
-          , React.createElement('div', {style:{fontSize:32,fontWeight:900,color:"#D4AF37",marginBottom:4}}, "غلة · Ghallah")
-          , React.createElement('div', {style:{fontSize:14,color:"#dbeafe"}}, landingLang==="en" ? "Smart Personal Finance App" : "تطبيق تتبع المصاريف الذكي")
-          , landingLang==="ar" && React.createElement(SloganCarousel, null)
-        )
-
-        , React.createElement('div', {style:{display:"flex",gap:8,marginBottom:20,width:"100%",maxWidth:400}}
-          , React.createElement('button', {onClick:()=>{setLandingLang("ar");localStorage.setItem("ghallah_landing_lang","ar");}, style:{flex:1,padding:"8px",borderRadius:10,border:"none",cursor:"pointer",fontFamily:"inherit",fontSize:14,fontWeight:700,background:landingLang==="ar"?"#D4AF37":"rgba(255,255,255,0.15)",color:landingLang==="ar"?"#1a1a2e":"white"}}, "🇸🇦 العربية")
-          , React.createElement('button', {onClick:()=>{setLandingLang("en");localStorage.setItem("ghallah_landing_lang","en");}, style:{flex:1,padding:"8px",borderRadius:10,border:"none",cursor:"pointer",fontFamily:"inherit",fontSize:14,fontWeight:700,background:landingLang==="en"?"#D4AF37":"rgba(255,255,255,0.15)",color:landingLang==="en"?"#1a1a2e":"white"}}, "🇬🇧 English")
-        )
-
-        , landingLang==="en" && React.createElement('div', {style:{background:"rgba(255,255,255,0.1)",borderRadius:16,padding:"16px",marginBottom:16,width:"100%",maxWidth:400,textAlign:"left",direction:"ltr"}}
-          , React.createElement('div', {style:{fontSize:15,fontWeight:700,color:"white",marginBottom:8}}, "Ghallah — Personal Finance Management App")
-          , React.createElement('div', {style:{fontSize:13,color:"#dbeafe",lineHeight:1.6}}, "A cloud-based SaaS app to track expenses, set savings goals, and manage budgets. Supports 60+ countries and currencies. Available as a Progressive Web App (PWA) on all devices.")
-        )
-
-        , React.createElement('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,width:"100%",maxWidth:400,marginBottom:24}}
-          , [
-            {icon:"📊",ar:"تتبع مصاريفك",en:"Track expenses"},
-            {icon:"🎯",ar:"حدد ميزانيتك",en:"Set budgets"},
-            {icon:"💰",ar:"أهداف الادخار",en:"Savings goals"},
-            {icon:"🌍",ar:"60+ دولة",en:"60+ countries"},
-            {icon:"☁️",ar:"نسخ احتياطي",en:"Cloud backup"},
-            {icon:"📱",ar:"يعمل على الجوال",en:"Works on mobile"},
-          ].map((f,i)=>React.createElement('div', {key:i, style:{background:"rgba(255,255,255,0.1)",borderRadius:14,padding:"12px",display:"flex",alignItems:"center",gap:10}}
-            , React.createElement('span', {style:{fontSize:22}}, f.icon)
-            , React.createElement('span', {style:{fontSize:13,color:"white",fontWeight:600}}, landingLang==="en"?f.en:f.ar)
-          ))
-        )
-
-        , React.createElement('button', {onClick:()=>setShowTour(true), style:{width:"100%",maxWidth:400,background:"rgba(255,255,255,0.14)",border:"2px solid #F5D76E",color:"#ffffff",padding:14,borderRadius:16,cursor:"pointer",fontSize:16,fontWeight:800,fontFamily:"inherit",marginBottom:20}}
-          , landingLang==="en" ? `See all ${TOUR_COUNT} features` : `شاهد كل المزايا (${TOUR_COUNT})`
-        )
-
-        , !IN_PLAY && React.createElement('div', {style:{background:"rgba(255,255,255,0.15)",borderRadius:18,padding:"16px 24px",marginBottom:24,width:"100%",maxWidth:400,textAlign:"center"}}
-          , React.createElement('div', {style:{fontSize:14,color:"#dbeafe",marginBottom:4}}, landingLang==="en"?"Premium Subscription":"الاشتراك المميز")
-          , landingLang==="en"
-            ? React.createElement('div', null
-                , React.createElement('div', {style:{fontSize:28,fontWeight:900,color:"#F5D76E"}}, "$2 / month")
-                , React.createElement('div', {style:{fontSize:13,color:"#dbeafe",marginTop:2}}, "6.52 SAR in Saudi Arabia · Less than a cup of coffee!")
-              )
-            : React.createElement('div', null
-                , React.createElement('div', {style:{fontSize:28,fontWeight:900,color:"#F5D76E"}}, "6.52 ر.س / شهر")
-                , React.createElement('div', {style:{fontSize:13,color:"#dbeafe",marginTop:2}}, "☕ أقل من سعر كوب قهوة!")
-              )
-        )
-
-        , React.createElement('button', {onClick:()=>setAuthScreen("register"), style:{width:"100%",maxWidth:400,background:"linear-gradient(135deg,#D4AF37,#F5D76E)",border:"none",color:"#1a1a2e",padding:16,borderRadius:16,cursor:"pointer",fontSize:16,fontWeight:900,fontFamily:"inherit",marginBottom:12}}
-          , landingLang==="en" ? "Get Started Free ✨" : "ابدأ مجاناً ✨"
-        )
-        , React.createElement('button', {onClick:()=>setAuthScreen("login"), style:{width:"100%",maxWidth:400,background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.3)",color:"white",padding:14,borderRadius:16,cursor:"pointer",fontSize:14,fontFamily:"inherit",marginBottom:24}}
-          , landingLang==="en" ? "Sign In" : "تسجيل الدخول"
-        )
-
-        , React.createElement('div', {style:{display:"flex",gap:16,fontSize:13,color:"#dbeafe",marginBottom:16}}
-          , React.createElement('span', null, "🔒 ", landingLang==="en"?"Secure & Encrypted":"آمن ومشفر")
-          , React.createElement('span', null, "✅ ", landingLang==="en"?"Free to start":"مجاني للبدء")
-          , React.createElement('span', null, "🌍 60+ ", landingLang==="en"?"countries":"دولة")
-        )
-
-        , React.createElement('div', {style:{display:"flex",gap:16,fontSize:13,color:"#dbeafe",borderTop:"1px solid rgba(255,255,255,0.1)",paddingTop:12,flexWrap:"wrap",justifyContent:"center"}}
-          , React.createElement('button', {onClick:()=>setPublicPage("terms"), style:{background:"none",border:"none",color:"#dbeafe",fontSize:13,cursor:"pointer",fontFamily:"inherit",textDecoration:"underline"}}, landingLang==="en"?"Terms of Service":"شروط الاستخدام")
-          , React.createElement('button', {onClick:()=>setPublicPage("refund"), style:{background:"none",border:"none",color:"#dbeafe",fontSize:13,cursor:"pointer",fontFamily:"inherit",textDecoration:"underline"}}, landingLang==="en"?"Refund Policy":"سياسة الاسترداد")
-          , React.createElement('button', {onClick:()=>setPublicPage("privacy"), style:{background:"none",border:"none",color:"#dbeafe",fontSize:13,cursor:"pointer",fontFamily:"inherit",textDecoration:"underline"}}, landingLang==="en"?"Privacy Policy":"سياسة الخصوصية")
-        )
+      const h = React.createElement, wide = {width:"100%",maxWidth:400}, link = {background:"none",border:"none",color:"#dbeafe",fontSize:14,minHeight:44,cursor:"pointer",fontFamily:"inherit",textDecoration:"underline"};
+      return h('div', {dir:rtl?"rtl":"ltr",lang:baseOf(langCode),style:{minHeight:"100vh",background:"linear-gradient(160deg,#1e3a5f 0%,#1D4ED8 100%)",display:"flex",flexDirection:"column",alignItems:"center",padding:"18px 24px 32px",fontFamily:"'Noto Sans Arabic','DM Sans',sans-serif"}}
+        , h('div', {style:{...wide,display:"flex",justifyContent:"flex-end",marginBottom:8}}
+          , h('button', {onClick:()=>setShowLangFirst(true),"aria-label":P.u[53],style:{background:"#ffffff",color:"#1e3a5f",border:"none",borderRadius:14,padding:"9px 16px",minHeight:44,fontSize:16,fontWeight:800,fontFamily:"inherit",cursor:"pointer"}}, langInfo.flag, " ", langInfo.label, " ▾"))
+        , h('div', {style:{textAlign:"center",marginBottom:20,...wide}}
+          , h('div', {style:{fontSize:56,lineHeight:1.2}}, "🌾")
+          , h('div', {style:{fontSize:30,fontWeight:900,color:"#F5D76E",marginBottom:4}}, baseOf(langCode)==="ar"?"غلة · Ghallah":"Ghallah")
+          , h('div', {style:{fontSize:16,color:"#dbeafe"}}, P.u[0])
+          , h(SloganCarousel, null))
+        , h('button', {onClick:()=>setAuthScreen("register"), style:{...wide,background:"linear-gradient(135deg,#D4AF37,#F5D76E)",border:"none",color:"#1a1a2e",padding:16,borderRadius:16,cursor:"pointer",fontSize:18,fontWeight:900,fontFamily:"inherit",marginBottom:10}}, P.u[2], " ✨")
+        , h('button', {onClick:()=>setAuthScreen("login"), style:{...wide,background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.4)",color:"white",padding:14,borderRadius:16,cursor:"pointer",fontSize:16,fontWeight:700,fontFamily:"inherit",marginBottom:24}}, P.u[3])
+        , h('div', {style:{display:"flex",flexDirection:"column",gap:10,...wide,marginBottom:14}}
+          , TOUR.map((c,n)=>h('button', {key:c.key,onClick:()=>setShowTour(n),style:{display:"flex",alignItems:"center",gap:14,background:"rgba(255,255,255,0.13)",border:"none",borderRadius:16,padding:"13px 16px",minHeight:56,color:"#fff",cursor:"pointer",fontFamily:"inherit",fontSize:16,fontWeight:700,lineHeight:1.5,textAlign:"start"}}
+            , h('span', {style:{fontSize:26,flexShrink:0}}, c.icon), h('span', {style:{flex:1}}, P.c[n*2]), h('span', {"aria-hidden":"true",style:{color:"#F5D76E",fontSize:20,fontWeight:900}}, rtl?"‹":"›"))))
+        , h('button', {onClick:()=>setShowTour(0), style:{...wide,background:"rgba(255,255,255,0.14)",border:"2px solid #F5D76E",color:"#ffffff",padding:14,borderRadius:16,cursor:"pointer",fontSize:16,fontWeight:800,fontFamily:"inherit",marginBottom:20}}, P.u[1].replace("{n}",TOUR_COUNT))
+        , !IN_PLAY && h('div', {style:{...wide,textAlign:"center",fontSize:16,color:"#dbeafe",marginBottom:16}}, P.u[50], ": ", h('b', {style:{color:"#F5D76E",fontSize:20}}, planPrice("monthly")), " / ", P.u[51])
+        , h('div', {style:{display:"flex",gap:16,fontSize:14,color:"#dbeafe",marginBottom:12,flexWrap:"wrap",justifyContent:"center"}}, h('span', null, "🔒 ", P.u[4]), h('span', null, "✅ ", P.u[5]), h('span', null, "🌍 ", P.u[6]))
+        , h('div', {style:{display:"flex",gap:"0 16px",borderTop:"1px solid rgba(255,255,255,0.2)",paddingTop:8,flexWrap:"wrap",justifyContent:"center"}}
+          , h('button', {onClick:()=>setPublicPage("terms"),style:link}, P.u[7]), h('button', {onClick:()=>setPublicPage("refund"),style:link}, P.u[8]), h('button', {onClick:()=>setPublicPage("privacy"),style:link}, P.u[9]))
       );
     }
-    return React.createElement(AuthScreen, {authScreen, setAuthScreen, setAuthUser});
+    return React.createElement(AuthScreen, {authScreen, setAuthScreen, lang:langCode, onLang:()=>setShowLangFirst(true)});
   }
 
-  // ── LANGUAGE FIRST SCREEN ──
-  if (showLangFirst) {
-    return React.createElement('div', {
-      dir:"ltr",
-      style:{minHeight:"100vh",background:"#f7f8fc",fontFamily:"'DM Sans',sans-serif",
-        display:"flex",flexDirection:"column"}
-    }
-      , React.createElement('div', {style:{background:"linear-gradient(135deg,#1e3a5f,#1D4ED8)",padding:"40px 24px 24px",textAlign:"center"}}
-        , React.createElement('div', {style:{fontSize:56,marginBottom:8}}, "🌾")
-        , React.createElement('div', {style:{fontSize:28,fontWeight:900,background:"linear-gradient(135deg,#D4AF37,#F5D76E,#B8860B)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",marginBottom:4}}, "Ghallah · غلة")
-        , React.createElement('div', {style:{fontSize:14,color:"#1e40af"}}, "Select your language & currency · اختر لغتك وعملتك")
-      )
-      , React.createElement('div', {style:{flex:1,overflowY:"auto",padding:"16px 16px 100px"}}
-        , [
-          { key:"gulf",     label:"🌙 الخليج والعرب · Gulf & Arab" },
-          { key:"europe",   label:"🌍 Europe · أوروبا" },
-          { key:"latam",    label:"🌎 Latin America · أمريكا اللاتينية" },
-          { key:"asia",     label:"🌏 Asia · آسيا" },
-          { key:"africa",   label:"🌍 Africa · أفريقيا" },
-          { key:"namerica", label:"🌎 North America · أمريكا الشمالية" },
-          { key:"oceania",  label:"🌏 Oceania · أوقيانوسيا" },
-        ].map(region=>{
-          const langs = LANGUAGES.filter(l=>l.region===region.key);
-          if(!langs.length) return null;
-          return React.createElement('div', {key:region.key, style:{marginBottom:16}}
-            , React.createElement('div', {style:{fontSize:13,fontWeight:800,color:"#1e3a5f",marginBottom:8,
-                background:"linear-gradient(135deg,#EFF6FF,#DBEAFE)",borderRadius:10,padding:"8px 12px",
-                display:"flex",alignItems:"center",gap:6}}
-              , region.label
-            )
-            , React.createElement('div', {style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}
-              , langs.map(info=>React.createElement('button', {key:info.code,
-                  onClick:()=>{
-                    changeLang(info.code);
-                    localStorage.setItem("hs_lang_set","1");
-                    setShowLangFirst(false);
-                  },
-                  style:{display:"flex",alignItems:"center",gap:8,padding:"12px",borderRadius:14,
-                    border:"1px solid #DBEAFE",background:"#ffffff",cursor:"pointer",
-                    fontFamily:"inherit",textAlign:"left",boxShadow:"0 1px 4px rgba(0,0,0,0.04)",
-                    transition:"all 0.2s"}}
-                , React.createElement('span', {style:{fontSize:24,flexShrink:0}}, info.flag)
-                , React.createElement('div', {style:{overflow:"hidden"}}
-                  , React.createElement('div', {style:{fontSize:13,fontWeight:800,color:"#1a1a2e",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}, info.country)
-                  , React.createElement('div', {style:{fontSize:13,color:"#4b5563"}}, info.label)
-                  , React.createElement('div', {style:{fontSize:12,color:"#4b5563"}}, info.currency," · ",info.currencyCode)
-                )
-              ))
-            )
-          );
-        })
-      )
-    );
-  }
-
-  if (showOnboarding) return React.createElement(FeatureTour, {isRTL, ask:true, last:isRTL?"سجّل أول معاملة":"Record my first transaction", onSkip:finishOnboarding, onDone:()=>{ finishOnboarding(); setScreen("home"); setShowAdd(true); }});
+  if (showOnboarding) return React.createElement(FeatureTour, {lang:langCode, ask:true, last:preOf(langCode).u[21], onSkip:finishOnboarding, onDone:()=>{ finishOnboarding(); setScreen("home"); setShowAdd(true); }});
 
   return (
     React.createElement('div', { dir: isRTL?"rtl":"ltr", style: {minHeight:"100vh",background:darkMode?"#0f172a":"#f7f8fc",fontFamily:isRTL?"'Noto Sans Arabic','Tajawal',sans-serif":"'DM Sans',sans-serif",color:darkMode?"#f1f5f9":"#1a1a2e",position:"relative",overflow:"hidden"},}
